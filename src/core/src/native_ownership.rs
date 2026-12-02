@@ -11,6 +11,7 @@ use std::{
 
 pub(crate) const LEDGER: &str = ".agentic-workspace/OWNERSHIP.toml";
 pub(crate) const PROFILE: &str = ".agentic-workspace/READING.json";
+const GIT_BLOB_FIELDS: [(&str, usize); 2] = [("git_blob_sha1", 40), ("git_blob_sha256", 64)];
 
 fn err(e: impl ToString) -> CoreError {
     CoreError::new(e.to_string())
@@ -208,7 +209,8 @@ pub(crate) fn profile(target: &Path, ledger: &str) -> Result<String, CoreError> 
     .map_err(err)?;
     // Project the proposed bytes through the target path's Git clean semantics.
     // The ledger need not have been written or staged; custody remains raw bytes.
-    profile["source"]["git_blob_sha1"] = json!(git_blob_identity(target, ledger.as_bytes())?);
+    let (field, identity) = git_blob_identity(target, ledger.as_bytes())?;
+    profile["source"] = json!({ "path": LEDGER, (field): identity });
     profile["entries"] = json!(
         parsed["authority_surfaces"]
             .as_array()
@@ -242,10 +244,25 @@ pub(crate) fn render_profile(input: Value) -> Result<Value, CoreError> {
     Ok(json!({"text": profile(Path::new(&input.target), &input.ledger)?}))
 }
 
-fn git_blob_identity(target: &Path, bytes: &[u8]) -> Result<String, CoreError> {
-    let repository = Command::new("git")
+fn is_git_blob_id(identity: &str, width: usize) -> bool {
+    identity.len() == width && identity.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+fn target_git(target: &Path) -> Command {
+    let mut command = Command::new("git");
+    // Repository overrides take precedence over `-C`, including for attributes.
+    command
         .arg("-C")
         .arg(target)
+        .env_remove("GIT_DIR")
+        .env_remove("GIT_COMMON_DIR")
+        .env_remove("GIT_WORK_TREE")
+        .env_remove("GIT_INDEX_FILE");
+    command
+}
+
+fn git_blob_identity(target: &Path, bytes: &[u8]) -> Result<(&'static str, String), CoreError> {
+    let repository = target_git(target)
         .args(["rev-parse", "--git-dir"])
         .output()
         .map_err(err)?;
@@ -257,9 +274,7 @@ fn git_blob_identity(target: &Path, bytes: &[u8]) -> Result<String, CoreError> {
     // Path-aware hashing can launch repository-configured filter commands.
     // Observation has no callback authority: only Git's built-in conversions
     // are available here, regardless of whether a selected driver is required.
-    let attributes = Command::new("git")
-        .arg("-C")
-        .arg(target)
+    let attributes = target_git(target)
         .args(["check-attr", "-z", "filter", "--", LEDGER])
         .output()
         .map_err(err)?;
@@ -282,9 +297,7 @@ fn git_blob_identity(target: &Path, bytes: &[u8]) -> Result<String, CoreError> {
     // check-attr spells both its state and a literal driver named "unset" or
     // "unspecified" alike. Do not let those names hide executable callbacks.
     let state = std::str::from_utf8(fields[2]).map_err(err)?;
-    let reserved_driver = Command::new("git")
-        .arg("-C")
-        .arg(target)
+    let reserved_driver = target_git(target)
         .args([
             "config",
             "--get-regexp",
@@ -297,9 +310,7 @@ fn git_blob_identity(target: &Path, bytes: &[u8]) -> Result<String, CoreError> {
             "Git identity unavailable: ownership read profile cannot execute a selected filter",
         ));
     }
-    let mut child = Command::new("git")
-        .arg("-C")
-        .arg(target)
+    let mut child = target_git(target)
         .args(["hash-object", "--stdin", &format!("--path={LEDGER}")])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -311,15 +322,18 @@ fn git_blob_identity(target: &Path, bytes: &[u8]) -> Result<String, CoreError> {
     written.map_err(err)?;
     let identity = String::from_utf8(output.stdout).map_err(err)?;
     let identity = identity.trim();
-    if !output.status.success()
-        || identity.len() != 40
-        || !identity.bytes().all(|b| b.is_ascii_hexdigit())
+    // Git returns a full object ID in the target format. The supported formats
+    // have distinct widths.
+    if output.status.success()
+        && let Some((field, _)) = GIT_BLOB_FIELDS
+            .into_iter()
+            .find(|&(_, width)| is_git_blob_id(identity, width))
     {
-        return Err(err(
-            "Git SHA-1 blob identity unavailable for ownership read profile",
-        ));
+        return Ok((field, identity.to_owned()));
     }
-    Ok(identity.to_owned())
+    Err(err(
+        "Git blob identity unavailable for ownership read profile",
+    ))
 }
 
 pub(crate) fn profile_matches(actual: &str, expected: &str) -> bool {
@@ -343,9 +357,11 @@ pub(crate) fn admit_profile(before: Option<&str>) -> Result<(), CoreError> {
     )?)
     .map_err(err)?;
     if value["source"]["path"] != LEDGER
-        || !value["source"]["git_blob_sha1"]
-            .as_str()
-            .is_some_and(|s| s.len() == 40 && s.bytes().all(|b| b.is_ascii_hexdigit()))
+        || !GIT_BLOB_FIELDS.into_iter().any(|(field, width)| {
+            value["source"][field]
+                .as_str()
+                .is_some_and(|identity| is_git_blob_id(identity, width))
+        })
         || value["source"].as_object().map(|o| o.len()) != Some(2)
         || !value["entries"].is_array()
     {

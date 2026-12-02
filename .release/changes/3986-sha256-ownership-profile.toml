@@ -1,0 +1,3 @@
+schema_version = "agentic-workspace/release-change/v1"
+bump = "patch"
+summary = "Fix setup and ownership read profile refresh in Git repositories that use SHA-256 object IDs."
