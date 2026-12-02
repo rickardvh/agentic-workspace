@@ -285,6 +285,54 @@ def test_registry_first_upgrade_reenters_configuration_maintenance(tmp_path, sha
     assert all((tmp_path / path).read_bytes() == content for path, content in preserved.items())
 
 
+@pytest.mark.parametrize("object_format", ["sha1", "sha256"])
+def test_setup_refreshes_ownership_profile_in_repository_object_format(tmp_path, native_cli, object_format):
+    from aw_maintainer.ownership_profile import LEDGER, PROFILE
+
+    target = tmp_path / "target"
+    subprocess.run(["git", "init", "-q", f"--object-format={object_format}", str(target)], check=True)
+    (target / ".gitattributes").write_bytes(f"{LEDGER} text eol=lf\n".encode())
+    ledger, profile = target / LEDGER, target / PROFILE
+
+    def setup(option, *, env=None):
+        result = subprocess.run(
+            [str(native_cli), "setup", "--target", str(target), option, "--format", "json"], capture_output=True, env=env
+        )
+        assert result.returncode == 0, result.stderr.decode()
+        return json.loads(result.stdout)
+
+    def check_profile():
+        expected = subprocess.check_output(
+            ["git", "hash-object", "--stdin", f"--path={LEDGER}"], cwd=target, input=ledger.read_bytes()
+        ).decode().strip()
+        assert json.loads(profile.read_bytes())["source"] == {"path": LEDGER, f"git_blob_{object_format}": expected}
+        return expected
+
+    assert PROFILE in setup("--dry-run")["created"]
+    assert not ledger.exists() and not profile.exists()
+    assert setup("--yes")["effect_outcome"]["status"] == "committed"
+    initial_id = check_profile()
+    assert setup("--dry-run")["status"] == "already-current"
+
+    # The explicit setup target takes precedence over the caller's repository.
+    caller = tmp_path / "caller"
+    caller_format = "sha256" if object_format == "sha1" else "sha1"
+    subprocess.run(["git", "init", "-q", f"--object-format={caller_format}", str(caller)], check=True)
+    caller_env = {**os.environ, "GIT_DIR": str(caller / ".git")}
+    assert setup("--dry-run", env=caller_env)["status"] == "already-current"
+
+    # A host edit makes the profile stale, and CRLF exercises path-aware hashing.
+    edited = ledger.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n") + b"\r\n# Host note\r\n"
+    ledger.write_bytes(edited)
+    before_refresh = profile.read_bytes()
+    assert PROFILE in setup("--dry-run", env=caller_env)["updated"]
+    assert profile.read_bytes() == before_refresh
+    assert setup("--yes", env=caller_env)["effect_outcome"]["status"] == "committed"
+    assert check_profile() != initial_id
+    assert ledger.read_bytes() == edited
+    assert setup("--dry-run")["status"] == "already-current"
+
+
 def test_human_setup_authorisation_preservation_and_recovery(tmp_path, shared_core_binary, native_cli):
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     agents = tmp_path / "AGENTS.md"

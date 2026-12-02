@@ -7,7 +7,9 @@ optional read is `.agentic-workspace/READING.json`. The profile is generated fro
 no Planning records, Memory notes, evidence inventory, installed capabilities or
 task selection. Historical accumulation therefore does not enlarge the profile.
 
-The profile identifies the exact Git blob of its source ledger. The Rust producer
+The profile identifies the exact Git blob of its source ledger. Alongside
+`source.path`, it records the full ID in `source.git_blob_sha1` for SHA-1 repositories
+or `source.git_blob_sha256` for SHA-256 repositories. The Rust producer
 asks `git hash-object --stdin --path=.agentic-workspace/OWNERSHIP.toml` in the target
 repository to apply its built-in attribute conversions to the proposed ledger bytes.
 No write or staging step is needed. LF and CRLF share an identity only when Git
@@ -15,8 +17,8 @@ defines them as equivalent; `-text` retains their distinction. Before hashing,
 the producer checks the path's `filter` attribute and rejects selected filters
 without executing them. Repository-configured callbacks have no authority during
 observation or proposal, even when Git marks a filter optional. Missing Git,
-unavailable repository identity or attributes, selected filters or a non-SHA-1 object
-format prevent generation rather than producing a guessed identity.
+unavailable repository identity or attributes, selected filters or an unsupported
+blob ID prevent generation.
 
 A reader uses a
 single repository revision, verifies that source identity through its repository
