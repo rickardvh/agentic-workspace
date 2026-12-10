@@ -213,14 +213,19 @@ pub(crate) fn view(
     // needs out over every optional registry procedure.
     let materials: Vec<_> = all_materials
         .iter()
-        .filter(|m| m["procedure"].is_null())
+        .filter(|m| m["procedure"].is_null() && m["material"]["setup_consumer"].is_null())
         .cloned()
         .collect();
     let blockers = full["decision_packet"]["blockers"]
         .as_array()
         .cloned()
         .unwrap_or_default();
-    if all_materials.is_empty() && blockers.is_empty() && request.is_none() {
+    if all_materials
+        .iter()
+        .all(|m| m["material"]["setup_consumer"].is_string())
+        && blockers.is_empty()
+        && request.is_none()
+    {
         return Ok(Value::Null);
     }
     let work = &full["current_work"];

@@ -113,6 +113,13 @@ pub(crate) fn settlement(concern: &str) -> Value {
 }
 fn valid_settlement(row: &Value) -> bool {
     let concern = row["concern"].as_str().unwrap_or("");
+    if let Some(reassessment) = row.get("reassessment_required")
+        && (reassessment != &json!(true)
+            || row["status"] != "pending"
+            || !CONCERNS.contains(&concern))
+    {
+        return false;
+    }
     match row["status"].as_str() {
         Some("effective" | "already-effective") => {
             effective(concern) && row["observation"].is_object()
@@ -131,22 +138,24 @@ fn read(root: &Dir, source: &str) -> Result<Option<Value>, CoreError> {
     Ok(deps::read(root, source)?
         .map(|b| serde_json::from_slice(&b).unwrap_or(json!({"kind":"unrecognized-preserved"}))))
 }
-fn references(root: &Dir, scope: &str, extra: &[String]) -> Result<Vec<String>, CoreError> {
-    // Configuration and explicitly declared governing sources are mechanical
-    // dependencies. Other repository sources belong here only when the agent
-    // selected them as inputs to its judgment, not merely because they exist.
-    let mut paths = vec![".agentic-workspace/config.toml".to_owned()];
-    if scope == "machine-local" {
-        paths.push(".agentic-workspace/config.local.toml".into());
-    }
-    for source in [
-        ".agentic-workspace/config.toml",
-        if scope == "machine-local" {
-            ".agentic-workspace/config.local.toml"
-        } else {
-            ".agentic-workspace/config.toml"
-        },
-    ] {
+const CONFIG: &str = ".agentic-workspace/config.toml";
+const LOCAL_CONFIG: &str = ".agentic-workspace/config.local.toml";
+pub(crate) const CONCERNS: [&str; 6] = [
+    "instructions",
+    "diagnostics",
+    "assignment",
+    "modules",
+    "invocation",
+    "preferences",
+];
+
+fn governing_sources(root: &Dir, scope: &str) -> Result<Vec<String>, CoreError> {
+    let mut paths = Vec::new();
+    let mut configured_instructions = false;
+    for source in [CONFIG, LOCAL_CONFIG]
+        .into_iter()
+        .filter(|source| *source == CONFIG || scope == "machine-local")
+    {
         if let Some(bytes) = deps::read(root, source)? {
             let config: toml::Value =
                 toml::from_str(std::str::from_utf8(&bytes).map_err(err)?).map_err(err)?;
@@ -155,6 +164,7 @@ fn references(root: &Dir, scope: &str, extra: &[String]) -> Result<Vec<String>, 
                 .and_then(|v| v.get("agent_instructions_file"))
                 .and_then(toml::Value::as_str)
             {
+                configured_instructions = true;
                 paths.push(path.into());
             }
             if let Some(sources) = config
@@ -171,6 +181,21 @@ fn references(root: &Dir, scope: &str, extra: &[String]) -> Result<Vec<String>, 
             }
         }
     }
+    // Adoption supplies a root adapter even when Configuration does not own
+    // delivery of a selected source.
+    if !configured_instructions {
+        paths.push("AGENTS.md".into());
+    }
+    Ok(paths)
+}
+
+fn references(root: &Dir, scope: &str, extra: &[String]) -> Result<Vec<String>, CoreError> {
+    let mut paths = governing_sources(root, scope)?;
+    paths.push(CONFIG.into());
+    if scope == "machine-local" {
+        paths.push(LOCAL_CONFIG.into());
+    }
+    // Other sources participate only after an agent selects them for review.
     paths.extend(extra.iter().cloned());
     paths.sort();
     paths.dedup();
@@ -347,6 +372,7 @@ fn package_migration(
                                         "concern",
                                         "observation",
                                         "resume",
+                                        "reassessment_required",
                                     ]
                                     .contains(&k.as_str())
                                 })
@@ -625,6 +651,14 @@ fn view_inner(
             dependencies: d,
         }),
     );
+    let rows = record["dispositions"].as_array().into_iter().flatten();
+    let pending: Vec<_> = CONCERNS
+        .into_iter()
+        .filter(|concern| {
+            rows.clone()
+                .any(|row| row["concern"] == *concern && row["reassessment_required"] == true)
+        })
+        .collect();
     let reviewed = compatibility == "compatible"
         && !request.is_some_and(|r| selected && r["arguments"]["reconsider"] == true)
         && record["scope"] == scope
@@ -665,10 +699,73 @@ fn view_inner(
     } else {
         "assessment-required"
     };
-    result["setup_assessment"] = json!({"status":status,"scope":scope,"basis":setup,"currentness":comparison.status,"changed_dependencies":comparison.changed,"record":record,"integration_complete":settled,"review_complete":reviewed,"assessment_due":!reviewed,"machine_readiness":"not-certified-by-configuration-assessment","request":template(READ,json!({"scope":scope})),"authority":"Current Configuration judgment only; no policy consent, domain proof or whole-task completion."});
+    result["setup_assessment"] = json!({"status":status,"scope":scope,"basis":setup,"currentness":comparison.status,"changed_dependencies":comparison.changed,"record":record,"integration_complete":settled,"review_complete":reviewed,"assessment_due":!reviewed || !pending.is_empty(),"machine_readiness":"not-certified-by-configuration-assessment","request":template(READ,json!({"scope":scope})),"authority":"Current Configuration judgment only; no policy consent, domain proof or whole-task completion."});
     result["setup_assessment"]["settlement_boundary"] = json!(
         "integration_complete settles Configuration assessment only. Owner-managed concerns certify no readiness: use the responsible current owner when readiness is needed. Pending authorized setup work must retain an unfinished disposition."
     );
+    if !reviewed {
+        let guidance = governing_sources(&root, scope)?;
+        let guidance_changed = comparison
+            .changed
+            .iter()
+            .any(|path| guidance.contains(path));
+        let guidance_only = guidance_changed
+            && comparison
+                .changed
+                .iter()
+                .all(|path| guidance.contains(path));
+        if compatibility == "compatible"
+            && accepted.is_some()
+            && comparison.status != deps::Currentness::Current
+        {
+            // A whole-scope dependency refresh must not renew other recorded
+            // judgments. When the source cannot distinguish affected settings,
+            // reconsider previously recorded concerns, not a new module roster.
+            let reconsider: Vec<_> = CONCERNS
+                .into_iter()
+                .filter(|concern| {
+                    (*concern == "instructions" && guidance_changed)
+                        || (!guidance_only
+                            && rows.clone().any(|row| {
+                                row["concern"] == *concern
+                                    && matches!(
+                                        row["status"].as_str(),
+                                        Some(
+                                            "effective"
+                                                | "already-effective"
+                                                | "owner-managed"
+                                                | "irrelevant"
+                                                | "excluded"
+                                        )
+                                    )
+                            }))
+                })
+                .collect();
+            result["setup_assessment"]["reassessment_concerns"] = json!(reconsider);
+        }
+        let absent_revision = digest(&Option::<String>::None)?;
+        let concerns = if compatibility == "compatible"
+            && (guidance_only
+                || (record.is_null()
+                    && guidance.iter().any(|path| {
+                        observed.iter().any(|source| {
+                            &source.identity == path
+                                && source.revision.as_ref() != Some(&absent_revision)
+                        })
+                    }))) {
+            &CONCERNS[..1]
+        } else {
+            &CONCERNS[..]
+        };
+        let choices: Vec<_> = CONCERNS
+            .into_iter()
+            .filter(|c| concerns.contains(c) || pending.contains(c))
+            .collect();
+        result["setup_assessment"]["due_concerns"] = json!(choices);
+    } else if !pending.is_empty() {
+        result["setup_assessment"]["due_concerns"] = json!(pending);
+        result["setup_assessment"]["reassessment_concerns"] = json!(pending);
+    }
     result["setup_assessment"]["owner_managed_concerns"] = json!(
         record["dispositions"]
             .as_array()
@@ -678,7 +775,7 @@ fn view_inner(
             .map(|r| r["concern"].clone())
             .collect::<Vec<_>>()
     );
-    if !reviewed {
+    if result["setup_assessment"]["assessment_due"] == true {
         restrict(result);
     }
     // Prepared artifact identity: no payload construction or repository walk.
@@ -699,17 +796,10 @@ fn view_inner(
     if selected {
         result["setup_assessment"]["material"] = material()?;
         result["setup_assessment"]["concerns"] = json!(
-            [
-                "instructions",
-                "diagnostics",
-                "assignment",
-                "modules",
-                "invocation",
-                "preferences"
-            ]
-            .into_iter()
-            .map(|concern| json!({"concern":concern,"settlement":settlement(concern)}))
-            .collect::<Vec<_>>()
+            CONCERNS
+                .into_iter()
+                .map(|concern| json!({"concern":concern,"settlement":settlement(concern)}))
+                .collect::<Vec<_>>()
         );
         result["setup_assessment"]["judgment_schema"] = json!({
             "type":"object","required":["coverage","dispositions"],
@@ -722,7 +812,8 @@ fn view_inner(
                     "reason":{"type":"string","minLength":1},
                     "concern":{"enum":["instructions","diagnostics","assignment","modules","invocation","preferences"]},
                     "observation":{"type":"object","description":"Only instructions/preferences support effective/already-effective: request behavior with this assessment's scope and copy the non-null configuration_behavior.setup_witness exactly. It is reobserved in that scope before publication and reuse. Never supply observation for owner-managed."},
-                    "resume":{"type":"string","description":"Required for pending/deferred/blocked/unavailable: precise owner and next action."}
+                    "resume":{"type":"string","description":"Required for pending/deferred/blocked/unavailable: precise owner and next action."},
+                    "reassessment_required":{"const":true,"description":"Configuration carries a changed concern into the next assessment. Preserve this on unaffected pending rows and clear it by reassessing that concern."}
                 },"allOf":[
                     {"if":{"properties":{"status":{"enum":["effective","already-effective"]}}},"then":{"required":["concern","observation"],"properties":{"concern":{"enum":["instructions","preferences"]}}}},
                     {"if":{"properties":{"status":{"const":"owner-managed"}}},"then":{"required":["concern"],"properties":{"concern":{"enum":["diagnostics","assignment","modules","invocation"]}},"not":{"required":["observation"]}}}
@@ -1017,6 +1108,17 @@ pub(crate) fn revalidate_saved(
             assessment["integration_complete"] = json!(false);
             assessment["assessment_due"] = json!(true);
             assessment["changed_consumers"] = json!(changed);
+            assessment["reassessment_concerns"] = json!(changed);
+            let due: Vec<_> = CONCERNS
+                .into_iter()
+                .filter(|concern| {
+                    changed.iter().any(|value| value == concern)
+                        || assessment["due_concerns"]
+                            .as_array()
+                            .is_some_and(|prior| prior.iter().any(|value| value == *concern))
+                })
+                .collect();
+            assessment["due_concerns"] = json!(due);
             restrict(config_write);
         } else if config_write[field]["status"] == "settled" {
             config_write[field]

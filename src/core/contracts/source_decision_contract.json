@@ -329,6 +329,12 @@
         "description": "Actual source reference for --observation or --need; omitted provenance remains unknown."
       },
       {
+        "flag": "--setup-consumer",
+        "field": "setup_consumer",
+        "choices": ["verification", "planning", "memory"],
+        "description": "Route a task-evidenced integration need to its current owner. Requires --need and --source."
+      },
+      {
         "flag": "--source-revision",
         "field": "source_revision",
         "description": "Known source revision for the single finding; an asserted revision is not a checked dependency or authority."
@@ -513,6 +519,7 @@
       "summary_bytes": 8192,
       "dependencies": 16
     },
+    "setup_consumer": "Optional verification, planning or memory owner for a need with a known source; advisory owner follow-through only.",
     "source": {
       "producer": "caller-asserted identity",
       "reference": "caller-asserted source reference",

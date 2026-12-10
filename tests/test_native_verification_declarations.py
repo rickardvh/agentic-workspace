@@ -43,9 +43,30 @@ proof_profile="focused"
     assert first["strategy"]["protocols"]["bounded"]["purpose"] == "Check the changed boundary"
     assert first["strategy"]["scenarios"]["observation"]["expected_observations"] == ["The intended boundary survives"]
     assert first["strategy_control"]["obligations"][0]["required_commands"] == ["echo required"]
+    compact = call(projection="compact")
+    scoped_check = compact["verification_context"]["scoped_check"]
+    detail = call(**scoped_check["input"])
+    assert any(row["arguments"]["command"] == "echo current" for row in detail["value"]["execution_requests"])
+    request = scoped_check["selection_input"]["request"][-1]
+    assert request["arguments"] == {"route_id": "protocol:bounded", "command": "echo current"}
+    source.write_text(valid.replace('commands=["echo current"]', 'commands=["echo current", "echo additional"]'))
+    need = {
+        "id": "revised-check",
+        "kind": "need",
+        "source": {"reference": str(source.relative_to(tmp_path)), "coverage": "bounded", "producer": "agent"},
+        "summary": "The revised contributor check adds a second scoped command.",
+        "setup_consumer": "verification",
+    }
+    result = call(material=[need], projection="compact")
+    choices = result["verification_context"]["scoped_check"]["selection_choices"]
+    assert [choice["command"] for choice in choices] == ["echo current", "echo additional"]
+    assert all(choice["selection_input"]["material"] == [need] for choice in choices)
+    assert "selection_choices" not in call(projection="compact")["verification_context"]["scoped_check"]
     source.write_text(valid.replace('required_commands=["echo required"]', 'required_commands=["echo second"]'))
     assert call()["verification"]["strategy_control"]["obligations"][0]["required_commands"] == ["echo second"]
     assert call(changed=["unrelated.txt"])["verification"]["execution_requests"] == []
+    quiet = call(changed=["unrelated.txt"], projection="compact")
+    assert "scoped_check" not in quiet.get("verification_context", {})
     for invalid, reason in [
         (valid.replace('commands=["echo current"]', 'commmands=["echo current"]'), "invalid Verification declaration"),
         (valid.replace('scenario_refs=["observation"]', 'scenario_refs=["missing"]'), "missing declaration"),

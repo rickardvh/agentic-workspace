@@ -151,11 +151,7 @@ fn setup_step(full: &Value, context: &Value, carried: bool) -> Result<Option<Val
             && entry["selector"]
                 .as_str()
                 .unwrap()
-                .starts_with(if setup["job"].is_null() {
-                    "request:configuration_write:"
-                } else {
-                    "request:setup_context:"
-                })
+                .starts_with("request:setup_context:")
     }) else {
         return Ok(None);
     };
@@ -192,7 +188,18 @@ fn setup_step(full: &Value, context: &Value, carried: bool) -> Result<Option<Val
     step["use"] = json!(
         "Submit input unchanged with only answer. The input carries the selected job, work and earlier answers; owners reobserve sources. This step grants no write or readiness authority."
     );
-    if choosing {
+    if setup["job"].is_null() && setup["concerns"].is_array() {
+        let arguments = &request["arguments"];
+        let concerns = &setup["concerns"];
+        step["question"] = json!("Which current setup concern needs consideration in this scope?");
+        step["answer_shape"] = arguments.clone();
+        if arguments["concern"].is_null() {
+            step["answer_shape"]["concern"] = json!("<one returned concern>");
+        }
+        step["answer_schema"] = json!({"type":"object","required":["job","scope","concern"],
+            "additionalProperties":false,"properties":{"job":{"const":arguments["job"]},
+                "scope":{"const":arguments["scope"]},"concern":{"enum":concerns}}});
+    } else if choosing {
         let subjects: Vec<_> = choices
             .unwrap()
             .iter()
@@ -243,7 +250,9 @@ fn setup_selection_recovery(
     else {
         return Ok(None);
     };
-    if full["configuration_write"]["selected_setup_job"].is_object() {
+    if full["configuration_write"]["selected_setup_job"].is_object()
+        || select_entry(full, context, selected).is_ok()
+    {
         return Ok(None);
     }
     let prefix = format!("{}:sha256:", setup_work(context)?);
@@ -259,9 +268,14 @@ fn setup_selection_recovery(
     // fresh native job selection is the only recovery; old source/ref validity
     // remains unknown until that selection has been established again.
     let mut current = full.clone();
-    current["setup_context"] = json!({"status":"selection-context-required",
-        "request":full["configuration_write"]["setup_job_request"],
-        "reason":"The selected setup job is absent from this input. Re-select the current job before answering its choice; the previous choice reference is not admitted."});
+    let setup = &mut current["setup_context"];
+    setup["status"] = json!("selection-context-required");
+    setup["reason"] = json!(
+        "The selected setup job is absent from this input. Resubmit the previous next_step.input with answer added, or reselect the job. The previous choice reference alone is not admitted."
+    );
+    if setup["request"].is_null() {
+        setup["request"] = full["configuration_write"]["setup_job_request"].clone();
+    }
     let mut result = project_start(current, context.clone(), projection)?;
     let view = if projection == "carried" {
         &mut result["view"]
@@ -867,6 +881,20 @@ fn compact(full: &Value, context: &Value, carried: bool) -> Result<Value, CoreEr
     if let Some(assignment) = assignment_question(full, context)? {
         result["assignment_context"] = assignment;
     }
+    let detail_input = |reference: &Value| {
+        let mut input = context.clone();
+        input["reference"] = reference.clone();
+        input["projection"] = json!("compact");
+        input
+    };
+    let action = &full["decision_packet"]["primary_action"];
+    let invoke_input = || {
+        let mut input = context.clone();
+        input.as_object_mut().unwrap().remove("request");
+        input["invocation"] = action.clone();
+        input["projection"] = json!("compact");
+        input
+    };
     if full["setup_context"].is_object() {
         fn references(value: &mut Value, entries: &[Value]) {
             if value["kind"] == "agentic-workspace/public-request/v1" {
@@ -886,8 +914,36 @@ fn compact(full: &Value, context: &Value, carried: bool) -> Result<Value, CoreEr
         }
         let mut setup = full["setup_context"].clone();
         references(&mut setup, &request_entries(full, context)?);
+        for need in setup
+            .get_mut("consumer_needs")
+            .and_then(Value::as_array_mut)
+            .into_iter()
+            .flatten()
+        {
+            if need["status"] == "owner-follow-through" {
+                let path = format!("/{}", need["owner"].as_str().unwrap());
+                if let Some(detail) = result["detail_refs"].get(&path) {
+                    need["owner_detail"] = detail.clone();
+                    need["owner_detail_input"] = detail_input(detail);
+                    need["detail_use"] = json!(
+                        "Pass owner_detail_input unchanged to start --input - to open the current owner detail."
+                    );
+                }
+            }
+        }
         if let Some(step) = setup_step(full, context, carried)? {
             setup["next_step"] = step;
+        }
+        if action["operation_id"] == "configuration.write"
+            && matches!(
+                action["arguments"]["request"]["arguments"]["key"].as_str(),
+                Some(crate::native_configuration_assessment::KEY | "package.payload")
+            )
+        {
+            setup["invoke_input"] = invoke_input();
+            setup["invoke_use"] = json!(
+                "Pass invoke_input unchanged to invoke --input -. Inspect the effect and use the returned continuation for any remaining setup or consumer need."
+            );
         }
         result["setup_context"] = setup;
     }
@@ -973,6 +1029,79 @@ fn compact(full: &Value, context: &Value, carried: bool) -> Result<Value, CoreEr
                 "source":"/verification/repeat_requests",
                 "use":"Inspect previous evidence first. For an intentional new measurement, select a repeat_request from current Verification detail and give its reason. Reinvoke the original exact action to recover the same attempt; repeat never recovers an uncertain effect or erases a failed observation."});
         }
+    }
+    if result["decision_packet"]["primary_action"]["operation_id"] != "proof.report"
+        && context["changed"]
+            .as_array()
+            .is_some_and(|paths| !paths.is_empty())
+        && verification["strategy"]["proof_routes"]
+            .as_object()
+            .is_some_and(|routes| {
+                routes.values().any(|route| {
+                    route["source_kind"].is_null()
+                        && route["commands"]
+                            .as_array()
+                            .is_some_and(|commands| !commands.is_empty())
+                })
+            })
+    {
+        result["verification_context"]["scoped_check"] = json!({
+            "reference":result["detail_refs"]["/verification"],
+            "input":detail_input(&result["detail_refs"]["/verification"]),
+            "use":"This scope selects a repository check. If the task still needs it, pass input unchanged to start --input -, select the scoped execution request, and invoke the admitted proof.report action. Reobserve first if the check inputs changed since this startup."
+        });
+        let selection_input = |request: &Value| {
+            let mut input = context.clone();
+            let mut requests = match context.get("request").filter(|request| !request.is_null()) {
+                Some(Value::Array(requests)) => requests.clone(),
+                Some(request) => vec![request.clone()],
+                None => Vec::new(),
+            };
+            for added in request
+                .as_array()
+                .cloned()
+                .unwrap_or_else(|| vec![request.clone()])
+            {
+                requests.retain(|prior| {
+                    native_public::owner_request_key(prior)
+                        != native_public::owner_request_key(&added)
+                });
+                requests.push(added);
+            }
+            input["request"] = json!(requests);
+            input["projection"] = json!("compact");
+            input
+        };
+        let follow_through = full["setup_context"]["consumer_needs"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|need| {
+                need["owner"] == "verification" && need["status"] == "owner-follow-through"
+            });
+        if let Some(choices) = verification["scoped_execution_requests"].as_array() {
+            let check = &mut result["verification_context"]["scoped_check"];
+            if let [request] = choices.as_slice() {
+                check["selection_input"] = selection_input(request);
+                check["use"] = json!(
+                    "If the task needs the selected check, pass selection_input unchanged to start --input -. Invoke its admitted proof.report action with the returned work context and inspect the execution result. Reobserve first if the check inputs changed since this startup."
+                );
+            } else if follow_through {
+                check["selection_choices"] = json!(choices.iter().map(|request| {
+                    let selected = request.as_array().and_then(|requests| requests.last()).unwrap_or(request);
+                    json!({"command":selected["arguments"]["command"],"route_id":selected["arguments"]["route_id"],"selection_input":selection_input(request)})
+                }).collect::<Vec<_>>());
+                check["use"] = json!(
+                    "Compare these commands with the current checking expectation. For each applicable check, pass its selection_input unchanged to start --input -, then submit the returned verification_context.invoke_input to invoke --input -. Inspect each execution result before claiming validation."
+                );
+            }
+        }
+    }
+    if action["operation_id"] == "proof.report" {
+        result["verification_context"]["invoke_input"] = invoke_input();
+        result["verification_context"]["invoke_use"] = json!(
+            "Pass invoke_input unchanged to invoke --input -. Inspect value.process for the actual check result and use the resulting receipt within its scope."
+        );
     }
     if let Some(advice) = full["memory"].get("advisory_context") {
         result["advisory_context"] = advice.clone();
@@ -1610,6 +1739,13 @@ fn use_selected(
             // revisions and task binding stay owner-issued; the normal owner
             // schema and currentness path validates the resulting proposal.
             arguments.extend(supplied.clone());
+            if request["request_kind"] == crate::native_configuration_procedure::JOB
+                && request["id"] == crate::native_configuration_procedure::CURRENT_JOB
+            {
+                // The exact current suggestion has a distinct discovery ID.
+                // Once selected, carry the canonical job that input.setup reconstructs.
+                request["id"] = json!(crate::native_configuration_procedure::JOB);
+            }
             request
         } else {
             if selected_entry["envelope"]["response_request"]["arguments"]

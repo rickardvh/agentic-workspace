@@ -10,6 +10,17 @@ sources suffice, work directly. A new session or context loss alone requires no
 AW call, specialist read or duplicate plan. Reuse observations while their relevant
 sources and scope remain current and their content is still available.
 
+**Re-enter `start` when this task changes applicable guidance or introduces a
+reusable contributor check.** Do this after writing or discovering the relevant
+change and before the next dependent edit or check, including changes you wrote
+yourself. Use the same task and pass its affected paths with `--changed`. Follow
+any due `setup_context.next_step`. If the task needs a documented check whose
+scoped Verification route is missing or stale, follow
+[consumer setup](../workspace-setup-jumpstart/references/consumers.md) before
+running the check. The same procedure covers a concrete Planning or Memory gap.
+On first use of a documented check, observe its scoped route if it is still
+unknown. An already observed working connection needs no new setup pass.
+
 **Before implementation, establish the target checkout's executor policy.** Read
 its `.agentic-workspace/config.local.toml` and any selected
 `workspace.shared_config_path`; local values take precedence. No declaration

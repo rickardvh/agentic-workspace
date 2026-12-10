@@ -6,9 +6,10 @@ use std::path::Path;
 
 pub(crate) const READ: &str = "configuration/observe-behavior/v1";
 pub(crate) const JOB: &str = "configuration/setup-job/v1";
+pub(crate) const CURRENT_JOB: &str = "configuration/current-setup-job/v1";
 pub(crate) const ASSESS: &str = "configuration/assess-concern/v1";
 pub(crate) fn job_declarations() -> Vec<Value> {
-    let concerns = json!({"enum":["instructions","diagnostics","assignment","modules","invocation","preferences"]});
+    let concerns = json!({"enum":crate::native_configuration_assessment::CONCERNS});
     vec![
         json!({"kind":JOB,"result_kind":"agentic-workspace/setup-job/v1","input_schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":false,"required":["job"],"properties":{
             "job":{"enum":["refresh-payload","expose-skill","expose-plugin","configure-behavior","assess-setup","remove-adoption"]},
@@ -82,11 +83,33 @@ pub(crate) fn assessment_proposal(
         .as_array()
         .cloned()
         .unwrap_or_default();
+    for affected in assessment["reassessment_concerns"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+    {
+        if affected == concern
+            || rows.iter().any(|row| {
+                row["concern"] == affected
+                    && matches!(
+                        row["status"].as_str(),
+                        Some("pending" | "deferred" | "blocked" | "unavailable")
+                    )
+            })
+        {
+            continue;
+        }
+        rows.retain(|row| row["concern"] != affected && row["subject"] != affected);
+        rows.push(json!({"subject":affected,"concern":affected,"status":"pending","reassessment_required":true,
+            "reason":"A setup dependency or consumer observation for this concern changed.",
+            "resume":format!("Use the current Configuration assessment for {affected} in {scope} scope.")}));
+    }
     rows.retain(|prior| prior["concern"] != concern && prior["subject"] != concern);
     rows.push(row);
     value["dispositions"] = json!(rows);
     value["coverage"] = json!(format!(
-        "Bounded current {concern} consideration: {}. Other retained dispositions remain subject to current consumer validation.",
+        "Bounded current {concern} consideration: {}. Changed concerns remain pending until reconsidered.",
         args["reason"].as_str().unwrap()
     ));
     if value["dispositions"].as_array().unwrap().iter().any(|r| {
@@ -147,22 +170,107 @@ pub(crate) fn choice_request(choice: &Value) -> &Value {
     .unwrap_or(&choice["request"])
 }
 
-pub(crate) fn setup_view(current: &Value) -> Result<Value, CoreError> {
+pub(crate) fn setup_view(current: &Value, changed: &[String]) -> Result<Value, CoreError> {
     let configuration = &current["configuration_write"];
     let selected = &configuration["selected_setup_job"];
+    let consumers: Vec<_> = current["material"]["items"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|row| {
+            let material = &row["material"];
+            let owner = material["setup_consumer"].as_str()?;
+            Some(if crate::native_config::module_enabled(&current["configuration"], owner) {
+                json!({"owner":owner,"status":"owner-follow-through","material_id":material["id"],
+                    "source":material["source"]["reference"],"need":material["summary"],
+                    "procedure":".agentic-workspace/skills/workspace-setup-jumpstart/references/consumers.md",
+                    "use":"Continue this task through the selected owner's current operation. Reobserve its scoped result before dropping the need from current material."})
+            } else {
+                json!({"owner":owner,"status":"excluded","material_id":material["id"],
+                    "reason":"Current module policy excludes this owner."})
+            })
+        })
+        .collect();
+    let mut needed = Vec::new();
+    if configuration["managed_refresh"]["required"] == true {
+        needed.push(json!({"job":"refresh-payload","reason":"Managed package files changed; existing setup choices stay in place."}));
+    }
+    for field in ["setup_assessment", "local_setup_assessment"] {
+        let assessment = &configuration[field];
+        if assessment["assessment_due"] == true {
+            let assessment_need = json!({"job":"assess-setup","scope":assessment["scope"],
+                "concerns":assessment["due_concerns"],"changed_dependencies":assessment["changed_dependencies"],
+                "reassessment_concerns":assessment["reassessment_concerns"],
+                "reason":"Current setup sources or consumer observations need consideration."});
+            // A package transition requires the migration judgment before the
+            // payload writer can admit refresh.
+            if matches!(
+                assessment["status"].as_str(),
+                Some("major-transition" | "newer-integration-preserved")
+            ) {
+                needed.insert(0, assessment_need);
+            } else {
+                needed.push(assessment_need);
+            }
+        }
+    }
     if !selected.is_object() {
-        let mut needed = Vec::new();
-        if configuration["managed_refresh"]["required"] == true {
-            needed.push(json!({"job":"refresh-payload","reason":"Managed package files changed; existing setup choices stay in place."}));
-        }
-        if configuration["setup_assessment"]["assessment_due"] == true {
-            needed.push(json!({"job":"assess-setup","reason":"A relevant setup source changed; consider only the affected concern."}));
-        }
-        return Ok(if needed.is_empty() {
-            Value::Null
+        // A caller can name an intended guidance edit before the bytes change.
+        // Carry the decision to revisit that source, even when today's review
+        // is current. Only actual consumer evidence can establish a setup need.
+        let guidance_in_scope = if consumers.is_empty()
+            && configuration["setup_assessment"].is_object()
+            && crate::native_config::module_enabled(&current["configuration"], "verification")
+        {
+            let config = &current["configuration"];
+            let instructions = config["agent_instructions_file"]
+                .as_str()
+                .unwrap_or("AGENTS.md");
+            changed.iter().find(|path| {
+                path.as_str() == instructions
+                    || config["system_intent"]["sources"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .any(|source| source.as_str() == Some(path.as_str()))
+            })
         } else {
-            json!({"needed":needed,"request":configuration["setup_job_request"],"readiness_authority":"The responsible consumer owner still establishes readiness."})
-        });
+            None
+        };
+        if needed.is_empty() && consumers.is_empty() && guidance_in_scope.is_none() {
+            return Ok(Value::Null);
+        }
+        let mut result = json!({"needed":needed,"readiness_authority":"The responsible consumer owner still establishes readiness."});
+        if let Some(first) = needed.first() {
+            let mut request = configuration["setup_job_request"].clone();
+            request["id"] = json!(CURRENT_JOB);
+            if first["job"] == "assess-setup" {
+                result["concerns"] = first["concerns"].clone();
+                request["arguments"] = json!({"job":"assess-setup","scope":first["scope"]});
+                if first["concerns"]
+                    .as_array()
+                    .is_some_and(|concerns| concerns.len() == 1)
+                {
+                    request["arguments"]["concern"] = first["concerns"][0].clone();
+                }
+            }
+            result["request"] = request;
+        }
+        if !consumers.is_empty() {
+            result["consumer_needs"] = json!(consumers);
+        }
+        if let Some(source) = guidance_in_scope {
+            let manifest_missing =
+                current["verification"]["source"]["manifest_revision"] == "absent";
+            result["changed_guidance_follow_through"] = json!({"source":source,
+            "procedure":".agentic-workspace/skills/workspace-setup-jumpstart/references/consumers.md",
+            "use":if manifest_missing {
+                "If this work changes the guidance, re-enter start after writing it. This scope currently has no Verification manifest. If the task introduces a reusable check, nominate the documented check with --setup-consumer verification and use its admitted action before validation."
+            } else {
+                "If this work changes a documented check, re-enter start after writing it and compare the selected route's command and path scope with the new expectation. If they differ, nominate the gap with --setup-consumer verification and use the repaired route's admitted action."
+            }});
+        }
+        return Ok(result);
     }
     let job = selected["job"].as_str().unwrap();
     let mut choices = Vec::new();
@@ -217,7 +325,14 @@ pub(crate) fn setup_view(current: &Value) -> Result<Value, CoreError> {
             }
         }
         "assess-setup" if configuration["setup_assessment"]["record_request"].is_object() => {
-            choices.push(json!({"request":configuration["concern_assessment_request"],"question":"What changed for this concern, what actually works, and what owner or action remains? Configuration supplies source bindings and consumer observations."}));
+            let question = if selected["concern"] == "instructions" {
+                "Was the selected instruction source delivered by the startup adapter? Record that observation for instructions. Follow any documented check through Verification."
+            } else {
+                "What changed for this concern, what actually works, and what owner or action remains? Configuration supplies source bindings and consumer observations."
+            };
+            choices.push(
+                json!({"request":configuration["concern_assessment_request"],"question":question}),
+            );
         }
         _ => {}
     }
@@ -241,6 +356,9 @@ pub(crate) fn setup_view(current: &Value) -> Result<Value, CoreError> {
     }
     if choices.len() > 1 {
         result["selection_request"] = configuration["setup_job_request"].clone();
+    }
+    if !consumers.is_empty() {
+        result["consumer_needs"] = json!(consumers);
     }
     Ok(result)
 }
