@@ -162,11 +162,14 @@ def test_frontier_expansion_detail_currentness_and_disposable_carriage(tmp_path,
         )
         assert carried_detail == detail
         assert query(projection="compact") == compact  # loss requires no session recovery
+        scoped_check = compact["verification_context"]["scoped_check"]
+        assert ("selection_input" in scoped_check) == (count == 1)
         measurements.append(
             {
                 "commands": count,
                 "full_bytes": size(full),
                 "compact_bytes": size(compact),
+                "compact_common_bytes": size(compact) - size(scoped_check),
                 "carriage_bytes": size(carried["carriage"]),
                 "full_ms": round(full_ms, 1),
                 "frontier_ms": round(frontier_ms, 1),
@@ -174,7 +177,10 @@ def test_frontier_expansion_detail_currentness_and_disposable_carriage(tmp_path,
         )
         old_ref = ref
     assert measurements[1]["carriage_bytes"] == measurements[0]["carriage_bytes"]
-    assert measurements[1]["compact_bytes"] == measurements[0]["compact_bytes"]
+    # A unique scoped check can carry one exact selection. Deferred alternatives
+    # must leave the rest of compact constant and add no size to its response.
+    assert measurements[1]["compact_common_bytes"] == measurements[0]["compact_common_bytes"]
+    assert measurements[1]["compact_bytes"] <= measurements[0]["compact_bytes"]
     assert measurements[1]["full_bytes"] > measurements[0]["full_bytes"] + 50000
     print({"frontier_measurements": measurements, "empty_carriage_bytes": size(empty["carriage"])})
     assert not (tmp_path / ".agentic-workspace/local").exists()

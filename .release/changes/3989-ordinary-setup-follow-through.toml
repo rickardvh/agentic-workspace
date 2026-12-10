@@ -1,0 +1,3 @@
+schema_version = "agentic-workspace/release-change/v1"
+bump = "minor"
+summary = "Continue ordinary workspace setup through the due assessment or package refresh and surface task-relevant Verification, Planning and Memory integration needs."

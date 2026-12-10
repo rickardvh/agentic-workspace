@@ -632,7 +632,7 @@ pub(crate) fn view_selected(
                 json!({"concern":concern,"scope":scope}),
             ),
             "assess-setup" => (crate::native_configuration_assessment::READ, {
-                let mut assessment = json!({"scope":scope,"reconsider":assessing});
+                let mut assessment = json!({"scope":scope,"reconsider":true});
                 if let Some(dependencies) = args.get("dependencies") {
                     assessment["dependencies"] = dependencies.clone();
                 }

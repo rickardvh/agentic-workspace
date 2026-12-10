@@ -35,7 +35,11 @@ actually works, and what remains with another owner. Supply `judgment` and
 Use `working` only for an observed supported consumer; `handled-by-owner` keeps
 diagnostics, Assignment, modules and launch readiness with their actual owners.
 Configuration supplies current source bindings, observations and the complete
-record internally. It still validates them before publication. Add explicit
+record internally. It still validates them before publication. If the startup
+step offers several concerns, the choices can include settings whose relevance
+needs judgment. `reassessment_concerns` identifies earlier judgments that need
+revisiting. Saving one concern keeps independently affected concerns pending.
+Add explicit
 `dependencies` only for repository sources that informed this judgment.
 
 Read `setup_result`: the committed effect, actual consumer verification and

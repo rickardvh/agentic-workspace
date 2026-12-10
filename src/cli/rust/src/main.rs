@@ -248,6 +248,10 @@ fn parse(contract: &Value, args: &[String]) -> Result<Option<Parsed>, String> {
     let source = values.remove("source");
     let revision = values.remove("source_revision");
     let coverage = values.remove("coverage");
+    let setup_consumer = values.remove("setup_consumer");
+    if setup_consumer.is_some() && (need.is_none() || source.is_none()) {
+        return Err("--setup-consumer requires --need and --source".into());
+    }
     let material = if observation.is_some() || need.is_some() {
         if args[0] != "start" || (observation.is_some() && need.is_some()) {
             return Err("start accepts one of --observation or --need".into());
@@ -263,7 +267,11 @@ fn parse(contract: &Value, args: &[String]) -> Result<Option<Parsed>, String> {
         if let Some(revision) = revision {
             origin["revision"] = revision;
         }
-        Some(json!({"id":"cli-material","kind":kind,"summary":summary,"source":origin}))
+        let mut item = json!({"id":"cli-material","kind":kind,"summary":summary,"source":origin});
+        if let Some(consumer) = setup_consumer {
+            item["setup_consumer"] = consumer;
+        }
+        Some(item)
     } else {
         if source.is_some() || revision.is_some() || coverage.is_some() {
             return Err(
