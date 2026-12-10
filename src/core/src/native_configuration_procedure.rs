@@ -6,6 +6,7 @@ use std::path::Path;
 
 pub(crate) const READ: &str = "configuration/observe-behavior/v1";
 pub(crate) const JOB: &str = "configuration/setup-job/v1";
+pub(crate) const CURRENT_JOB: &str = "configuration/current-setup-job/v1";
 pub(crate) const ASSESS: &str = "configuration/assess-concern/v1";
 pub(crate) fn job_declarations() -> Vec<Value> {
     let concerns = json!({"enum":crate::native_configuration_assessment::CONCERNS});
@@ -147,7 +148,7 @@ pub(crate) fn choice_request(choice: &Value) -> &Value {
     .unwrap_or(&choice["request"])
 }
 
-pub(crate) fn setup_view(current: &Value) -> Result<Value, CoreError> {
+pub(crate) fn setup_view(current: &Value, changed: &[String]) -> Result<Value, CoreError> {
     let configuration = &current["configuration_write"];
     let selected = &configuration["selected_setup_job"];
     let consumers: Vec<_> = current["material"]["items"]
@@ -191,13 +192,36 @@ pub(crate) fn setup_view(current: &Value) -> Result<Value, CoreError> {
         }
     }
     if !selected.is_object() {
-        if needed.is_empty() && consumers.is_empty() {
+        // A caller can name an intended guidance edit before the bytes change.
+        // Carry the decision to revisit that source, even when today's review
+        // is current. Only actual consumer evidence can establish a setup need.
+        let guidance_in_scope = if consumers.is_empty()
+            && configuration["setup_assessment"].is_object()
+            && crate::native_config::module_enabled(&current["configuration"], "verification")
+            && current["verification"]["source"]["manifest_revision"] == "absent"
+        {
+            let config = &current["configuration"];
+            let instructions = config["agent_instructions_file"]
+                .as_str()
+                .unwrap_or("AGENTS.md");
+            changed.iter().find(|path| {
+                path.as_str() == instructions
+                    || config["system_intent"]["sources"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .any(|source| source.as_str() == Some(path.as_str()))
+            })
+        } else {
+            None
+        };
+        if needed.is_empty() && consumers.is_empty() && guidance_in_scope.is_none() {
             return Ok(Value::Null);
         }
         let mut result = json!({"needed":needed,"readiness_authority":"The responsible consumer owner still establishes readiness."});
         if let Some(first) = needed.first() {
             let mut request = configuration["setup_job_request"].clone();
-            request["id"] = json!("configuration/current-setup-job/v1");
+            request["id"] = json!(CURRENT_JOB);
             if first["job"] == "assess-setup" {
                 result["concerns"] = first["concerns"].clone();
                 request["arguments"] = json!({"job":"assess-setup","scope":first["scope"]});
@@ -212,6 +236,11 @@ pub(crate) fn setup_view(current: &Value) -> Result<Value, CoreError> {
         }
         if !consumers.is_empty() {
             result["consumer_needs"] = json!(consumers);
+        }
+        if let Some(source) = guidance_in_scope {
+            result["changed_guidance_follow_through"] = json!({"source":source,
+                "procedure":".agentic-workspace/skills/workspace-setup-jumpstart/references/consumers.md",
+                "use":"If this work changes the guidance, re-enter start after writing it. This scope currently has no Verification manifest. If the task introduces a reusable check, nominate the documented check with --setup-consumer verification and use its admitted action before validation."});
         }
         return Ok(result);
     }

@@ -881,6 +881,12 @@ fn compact(full: &Value, context: &Value, carried: bool) -> Result<Value, CoreEr
     if let Some(assignment) = assignment_question(full, context)? {
         result["assignment_context"] = assignment;
     }
+    let detail_input = |reference: &Value| {
+        let mut input = context.clone();
+        input["reference"] = reference.clone();
+        input["projection"] = json!("compact");
+        input
+    };
     if full["setup_context"].is_object() {
         fn references(value: &mut Value, entries: &[Value]) {
             if value["kind"] == "agentic-workspace/public-request/v1" {
@@ -900,11 +906,20 @@ fn compact(full: &Value, context: &Value, carried: bool) -> Result<Value, CoreEr
         }
         let mut setup = full["setup_context"].clone();
         references(&mut setup, &request_entries(full, context)?);
-        for need in setup["consumer_needs"].as_array_mut().into_iter().flatten() {
+        for need in setup
+            .get_mut("consumer_needs")
+            .and_then(Value::as_array_mut)
+            .into_iter()
+            .flatten()
+        {
             if need["status"] == "owner-follow-through" {
                 let path = format!("/{}", need["owner"].as_str().unwrap());
                 if let Some(detail) = result["detail_refs"].get(&path) {
                     need["owner_detail"] = detail.clone();
+                    need["owner_detail_input"] = detail_input(detail);
+                    need["detail_use"] = json!(
+                        "Pass owner_detail_input unchanged to start --input - to open the current owner detail."
+                    );
                 }
             }
         }
@@ -995,6 +1010,26 @@ fn compact(full: &Value, context: &Value, carried: bool) -> Result<Value, CoreEr
                 "source":"/verification/repeat_requests",
                 "use":"Inspect previous evidence first. For an intentional new measurement, select a repeat_request from current Verification detail and give its reason. Reinvoke the original exact action to recover the same attempt; repeat never recovers an uncertain effect or erases a failed observation."});
         }
+    }
+    if context["changed"]
+        .as_array()
+        .is_some_and(|paths| !paths.is_empty())
+        && verification["strategy"]["proof_routes"]
+            .as_object()
+            .is_some_and(|routes| {
+                routes.values().any(|route| {
+                    route["source_kind"].is_null()
+                        && route["commands"]
+                            .as_array()
+                            .is_some_and(|commands| !commands.is_empty())
+                })
+            })
+    {
+        result["verification_context"]["scoped_check"] = json!({
+            "reference":result["detail_refs"]["/verification"],
+            "input":detail_input(&result["detail_refs"]["/verification"]),
+            "use":"This scope selects a repository check. If the task still needs it, pass input unchanged to start --input -, select the scoped execution request, and invoke the admitted proof.report action. Reobserve first if the check inputs changed since this startup."
+        });
     }
     if let Some(advice) = full["memory"].get("advisory_context") {
         result["advisory_context"] = advice.clone();
@@ -1632,6 +1667,13 @@ fn use_selected(
             // revisions and task binding stay owner-issued; the normal owner
             // schema and currentness path validates the resulting proposal.
             arguments.extend(supplied.clone());
+            if request["request_kind"] == crate::native_configuration_procedure::JOB
+                && request["id"] == crate::native_configuration_procedure::CURRENT_JOB
+            {
+                // The exact current suggestion has a distinct discovery ID.
+                // Once selected, carry the canonical job that input.setup reconstructs.
+                request["id"] = json!(crate::native_configuration_procedure::JOB);
+            }
             request
         } else {
             if selected_entry["envelope"]["response_request"]["arguments"]

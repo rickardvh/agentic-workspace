@@ -290,14 +290,9 @@ def test_setup_job_prepares_bounded_behavior_and_assessment(tmp_path, shared_cor
     assert step["answer_shape"] == {"job": "assess-setup", "concern": "instructions", "scope": "repository"}
     assert setup["consumer_needs"][0]["owner"] == "verification"
     selected_assessment = call(**(step["input"] | {"answer": step["answer_shape"]}))
-    question = selected_assessment["setup_context"]["choices"][0]["request"]
+    question = selected_assessment["setup_context"]["next_step"]
     prepared = call(
-        **{
-            **selected_assessment["reentry"],
-            "reference": question["reference"],
-            "answer": {"judgment": "working", "reason": "The selected GUIDE.md was delivered."},
-            "projection": "compact",
-        }
+        **(question["input"] | {"answer": {"judgment": "working", "reason": "The selected GUIDE.md was delivered."}})
     )
     action = prepared["decision_packet"]["primary_action"]
     assert action["operation_id"] == "configuration.write"
@@ -319,6 +314,11 @@ def test_setup_job_prepares_bounded_behavior_and_assessment(tmp_path, shared_cor
     assert current["setup_assessment"]["record"] == saved
     assert current["setup_assessment"]["assessment_due"] is False
     assert current["managed_refresh"]["required"] is False
+    guidance = call(changed=["GUIDE.md"], projection="compact")["setup_context"]
+    assert guidance["needed"] == []
+    assert "consumer_needs" not in guidance
+    assert guidance["changed_guidance_follow_through"]["source"] == "GUIDE.md"
+    assert "setup_context" not in call(changed=["README.md"], projection="compact")
     # An explicit new setup request on current, settled state needs no full read.
     before = {path: path.read_bytes() for path in workspace.rglob("*") if path.is_file()}
     issued = call(**{**quiet["reentry"], "reference": "owner:request:configuration:configuration/setup-job/v1"})

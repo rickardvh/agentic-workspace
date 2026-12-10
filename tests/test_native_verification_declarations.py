@@ -43,9 +43,14 @@ proof_profile="focused"
     assert first["strategy"]["protocols"]["bounded"]["purpose"] == "Check the changed boundary"
     assert first["strategy"]["scenarios"]["observation"]["expected_observations"] == ["The intended boundary survives"]
     assert first["strategy_control"]["obligations"][0]["required_commands"] == ["echo required"]
+    compact = call(projection="compact")
+    detail = call(**compact["verification_context"]["scoped_check"]["input"])
+    assert any(row["arguments"]["command"] == "echo current" for row in detail["value"]["execution_requests"])
     source.write_text(valid.replace('required_commands=["echo required"]', 'required_commands=["echo second"]'))
     assert call()["verification"]["strategy_control"]["obligations"][0]["required_commands"] == ["echo second"]
     assert call(changed=["unrelated.txt"])["verification"]["execution_requests"] == []
+    quiet = call(changed=["unrelated.txt"], projection="compact")
+    assert "scoped_check" not in quiet.get("verification_context", {})
     for invalid, reason in [
         (valid.replace('commands=["echo current"]', 'commmands=["echo current"]'), "invalid Verification declaration"),
         (valid.replace('scenario_refs=["observation"]', 'scenario_refs=["missing"]'), "missing declaration"),
