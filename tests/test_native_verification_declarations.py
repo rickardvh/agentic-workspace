@@ -44,8 +44,11 @@ proof_profile="focused"
     assert first["strategy"]["scenarios"]["observation"]["expected_observations"] == ["The intended boundary survives"]
     assert first["strategy_control"]["obligations"][0]["required_commands"] == ["echo required"]
     compact = call(projection="compact")
-    detail = call(**compact["verification_context"]["scoped_check"]["input"])
+    scoped_check = compact["verification_context"]["scoped_check"]
+    detail = call(**scoped_check["input"])
     assert any(row["arguments"]["command"] == "echo current" for row in detail["value"]["execution_requests"])
+    request = scoped_check["selection_input"]["request"][-1]
+    assert request["arguments"] == {"route_id": "protocol:bounded", "command": "echo current"}
     source.write_text(valid.replace('required_commands=["echo required"]', 'required_commands=["echo second"]'))
     assert call()["verification"]["strategy_control"]["obligations"][0]["required_commands"] == ["echo second"]
     assert call(changed=["unrelated.txt"])["verification"]["execution_requests"] == []

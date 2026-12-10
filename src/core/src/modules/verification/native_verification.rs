@@ -1687,6 +1687,29 @@ pub(crate) fn view_with_applicability(
             None
         },
     );
+    let mut scoped_commands = visible_strategy["proof_routes"]
+        .as_object()
+        .into_iter()
+        .flatten()
+        .filter(|(_, route)| route["source_kind"].is_null())
+        .flat_map(|(id, route)| {
+            route["commands"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .map(move |command| (id, command))
+        });
+    let scoped_execution = if !changed.is_empty() && proof_choice.is_none() {
+        scoped_commands.next().and_then(|(route, command)| {
+            scoped_commands
+                .next()
+                .is_none()
+                .then(|| contextual_execution_request(json!({"route_id":route,"command":command})))
+        })
+    } else {
+        None
+    };
     if !domain.as_object().unwrap().is_empty() {
         gaps.push("domain-lane-strategy-sufficiency-unresolved".into());
     }
@@ -2060,6 +2083,9 @@ pub(crate) fn view_with_applicability(
             "restriction_basis":crate::restriction_basis("task-requirement",&json!(source_revision),MANIFEST,&json!({"strategy":strategy_policy,"assurance":assurance,"proof_scope":proof_scope,"strict_closeout":strict_closeout})),
             "decisions":claim_review["decisions"],"blockers":blockers,"actions":execution_actions},
         "authority_effect":"read-only-no-claim-grants"});
+    if let Some(request) = scoped_execution {
+        result["scoped_execution_request"] = request;
+    }
     if repeat_requests.is_empty() {
         result.as_object_mut().unwrap().remove("repeat_requests");
     }

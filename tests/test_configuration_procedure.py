@@ -296,7 +296,7 @@ def test_setup_job_prepares_bounded_behavior_and_assessment(tmp_path, shared_cor
     )
     action = prepared["decision_packet"]["primary_action"]
     assert action["operation_id"] == "configuration.write"
-    result = call(invocation=action, material=[need], projection="compact")
+    result = call(**prepared["setup_context"]["invoke_input"])
     assert result["setup_result"]["effect"] == "committed"
     assert result["setup_result"]["consumer_verification"]["consumers"][0]["status"] == "verified"
     continuation = result["continuation"]["result"]["setup_context"]

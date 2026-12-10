@@ -887,6 +887,14 @@ fn compact(full: &Value, context: &Value, carried: bool) -> Result<Value, CoreEr
         input["projection"] = json!("compact");
         input
     };
+    let action = &full["decision_packet"]["primary_action"];
+    let invoke_input = || {
+        let mut input = context.clone();
+        input.as_object_mut().unwrap().remove("request");
+        input["invocation"] = action.clone();
+        input["projection"] = json!("compact");
+        input
+    };
     if full["setup_context"].is_object() {
         fn references(value: &mut Value, entries: &[Value]) {
             if value["kind"] == "agentic-workspace/public-request/v1" {
@@ -925,6 +933,17 @@ fn compact(full: &Value, context: &Value, carried: bool) -> Result<Value, CoreEr
         }
         if let Some(step) = setup_step(full, context, carried)? {
             setup["next_step"] = step;
+        }
+        if action["operation_id"] == "configuration.write"
+            && matches!(
+                action["arguments"]["request"]["arguments"]["key"].as_str(),
+                Some(crate::native_configuration_assessment::KEY | "package.payload")
+            )
+        {
+            setup["invoke_input"] = invoke_input();
+            setup["invoke_use"] = json!(
+                "Pass invoke_input unchanged to invoke --input -. Inspect the effect and use the returned continuation for any remaining setup or consumer need."
+            );
         }
         result["setup_context"] = setup;
     }
@@ -1011,9 +1030,10 @@ fn compact(full: &Value, context: &Value, carried: bool) -> Result<Value, CoreEr
                 "use":"Inspect previous evidence first. For an intentional new measurement, select a repeat_request from current Verification detail and give its reason. Reinvoke the original exact action to recover the same attempt; repeat never recovers an uncertain effect or erases a failed observation."});
         }
     }
-    if context["changed"]
-        .as_array()
-        .is_some_and(|paths| !paths.is_empty())
+    if result["decision_packet"]["primary_action"]["operation_id"] != "proof.report"
+        && context["changed"]
+            .as_array()
+            .is_some_and(|paths| !paths.is_empty())
         && verification["strategy"]["proof_routes"]
             .as_object()
             .is_some_and(|routes| {
@@ -1030,6 +1050,38 @@ fn compact(full: &Value, context: &Value, carried: bool) -> Result<Value, CoreEr
             "input":detail_input(&result["detail_refs"]["/verification"]),
             "use":"This scope selects a repository check. If the task still needs it, pass input unchanged to start --input -, select the scoped execution request, and invoke the admitted proof.report action. Reobserve first if the check inputs changed since this startup."
         });
+        if let Some(request) = verification.get("scoped_execution_request") {
+            let mut input = context.clone();
+            let mut requests = match context.get("request").filter(|request| !request.is_null()) {
+                Some(Value::Array(requests)) => requests.clone(),
+                Some(request) => vec![request.clone()],
+                None => Vec::new(),
+            };
+            for added in request
+                .as_array()
+                .cloned()
+                .unwrap_or_else(|| vec![request.clone()])
+            {
+                requests.retain(|prior| {
+                    native_public::owner_request_key(prior)
+                        != native_public::owner_request_key(&added)
+                });
+                requests.push(added);
+            }
+            input["request"] = json!(requests);
+            input["projection"] = json!("compact");
+            let check = &mut result["verification_context"]["scoped_check"];
+            check["selection_input"] = input;
+            check["use"] = json!(
+                "If the task needs the selected check, pass selection_input unchanged to start --input -. Invoke its admitted proof.report action with the returned work context and inspect the execution result. Reobserve first if the check inputs changed since this startup."
+            );
+        }
+    }
+    if action["operation_id"] == "proof.report" {
+        result["verification_context"]["invoke_input"] = invoke_input();
+        result["verification_context"]["invoke_use"] = json!(
+            "Pass invoke_input unchanged to invoke --input -. Inspect value.process for the actual check result and use the resulting receipt within its scope."
+        );
     }
     if let Some(advice) = full["memory"].get("advisory_context") {
         result["advisory_context"] = advice.clone();
