@@ -2201,7 +2201,7 @@ fn verification_detail_identity(verification: &Value) -> Value {
     if let Some(v) = identity.as_object_mut() {
         for field in [
             "execution_requests",
-            "scoped_execution_request",
+            "scoped_execution_requests",
             "repeat_requests",
             "record_requests",
             "judgment_request",

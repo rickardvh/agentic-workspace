@@ -49,6 +49,19 @@ proof_profile="focused"
     assert any(row["arguments"]["command"] == "echo current" for row in detail["value"]["execution_requests"])
     request = scoped_check["selection_input"]["request"][-1]
     assert request["arguments"] == {"route_id": "protocol:bounded", "command": "echo current"}
+    source.write_text(valid.replace('commands=["echo current"]', 'commands=["echo current", "echo additional"]'))
+    need = {
+        "id": "revised-check",
+        "kind": "need",
+        "source": {"reference": str(source.relative_to(tmp_path)), "coverage": "bounded", "producer": "agent"},
+        "summary": "The revised contributor check adds a second scoped command.",
+        "setup_consumer": "verification",
+    }
+    result = call(material=[need], projection="compact")
+    choices = result["verification_context"]["scoped_check"]["selection_choices"]
+    assert [choice["command"] for choice in choices] == ["echo current", "echo additional"]
+    assert all(choice["selection_input"]["material"] == [need] for choice in choices)
+    assert "selection_choices" not in call(projection="compact")["verification_context"]["scoped_check"]
     source.write_text(valid.replace('required_commands=["echo required"]', 'required_commands=["echo second"]'))
     assert call()["verification"]["strategy_control"]["obligations"][0]["required_commands"] == ["echo second"]
     assert call(changed=["unrelated.txt"])["verification"]["execution_requests"] == []

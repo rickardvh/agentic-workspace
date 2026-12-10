@@ -53,7 +53,7 @@ in PowerShell, with the returned result decoded using `ConvertFrom-Json -AsHasht
 ```powershell
 $step = $result.setup_context.next_step
 $step.input.answer = $step.answer_shape
-$step.input | ConvertTo-Json -Compress -Depth 100 | agentic-workspace start --input -
+ConvertTo-Json -InputObject $step.input -Compress -Depth 100 | agentic-workspace start --input -
 ```
 
 Replace placeholders with the actual bounded judgment before submission.

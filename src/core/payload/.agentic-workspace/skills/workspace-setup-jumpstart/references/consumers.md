@@ -25,7 +25,9 @@ Use only the relevant branch below, reusing adequate existing state.
 
 - **Checking rules:** follow [proof selection](../../workspace-proof-selection/SKILL.md)
   and compare its current strategy with the source-owned checking expectations.
-  If a reusable expectation has no route, author the smallest declaration in the
+  Compare the documented command, paths and prerequisites even when an existing
+  route is selectable. If a reusable expectation has no matching route, repair
+  the affected declaration or author the smallest new one in the
   repository-owned `.agentic-workspace/verification/manifest.toml` through the
   authorised repository editing workflow. Preserve existing declarations and
   reference the actual rule/script; derive path scope, command, prerequisites and

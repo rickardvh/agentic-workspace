@@ -1050,7 +1050,7 @@ fn compact(full: &Value, context: &Value, carried: bool) -> Result<Value, CoreEr
             "input":detail_input(&result["detail_refs"]["/verification"]),
             "use":"This scope selects a repository check. If the task still needs it, pass input unchanged to start --input -, select the scoped execution request, and invoke the admitted proof.report action. Reobserve first if the check inputs changed since this startup."
         });
-        if let Some(request) = verification.get("scoped_execution_request") {
+        let selection_input = |request: &Value| {
             let mut input = context.clone();
             let mut requests = match context.get("request").filter(|request| !request.is_null()) {
                 Some(Value::Array(requests)) => requests.clone(),
@@ -1070,11 +1070,31 @@ fn compact(full: &Value, context: &Value, carried: bool) -> Result<Value, CoreEr
             }
             input["request"] = json!(requests);
             input["projection"] = json!("compact");
+            input
+        };
+        let follow_through = full["setup_context"]["consumer_needs"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|need| {
+                need["owner"] == "verification" && need["status"] == "owner-follow-through"
+            });
+        if let Some(choices) = verification["scoped_execution_requests"].as_array() {
             let check = &mut result["verification_context"]["scoped_check"];
-            check["selection_input"] = input;
-            check["use"] = json!(
-                "If the task needs the selected check, pass selection_input unchanged to start --input -. Invoke its admitted proof.report action with the returned work context and inspect the execution result. Reobserve first if the check inputs changed since this startup."
-            );
+            if let [request] = choices.as_slice() {
+                check["selection_input"] = selection_input(request);
+                check["use"] = json!(
+                    "If the task needs the selected check, pass selection_input unchanged to start --input -. Invoke its admitted proof.report action with the returned work context and inspect the execution result. Reobserve first if the check inputs changed since this startup."
+                );
+            } else if follow_through {
+                check["selection_choices"] = json!(choices.iter().map(|request| {
+                    let selected = request.as_array().and_then(|requests| requests.last()).unwrap_or(request);
+                    json!({"command":selected["arguments"]["command"],"route_id":selected["arguments"]["route_id"],"selection_input":selection_input(request)})
+                }).collect::<Vec<_>>());
+                check["use"] = json!(
+                    "Compare these commands with the current checking expectation. For each applicable check, pass its selection_input unchanged to start --input -, then submit the returned verification_context.invoke_input to invoke --input -. Inspect each execution result before claiming validation."
+                );
+            }
         }
     }
     if action["operation_id"] == "proof.report" {

@@ -83,11 +83,33 @@ pub(crate) fn assessment_proposal(
         .as_array()
         .cloned()
         .unwrap_or_default();
+    for affected in assessment["reassessment_concerns"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+    {
+        if affected == concern
+            || rows.iter().any(|row| {
+                row["concern"] == affected
+                    && matches!(
+                        row["status"].as_str(),
+                        Some("pending" | "deferred" | "blocked" | "unavailable")
+                    )
+            })
+        {
+            continue;
+        }
+        rows.retain(|row| row["concern"] != affected && row["subject"] != affected);
+        rows.push(json!({"subject":affected,"concern":affected,"status":"pending","reassessment_required":true,
+            "reason":"A setup dependency or consumer observation for this concern changed.",
+            "resume":format!("Use the current Configuration assessment for {affected} in {scope} scope.")}));
+    }
     rows.retain(|prior| prior["concern"] != concern && prior["subject"] != concern);
     rows.push(row);
     value["dispositions"] = json!(rows);
     value["coverage"] = json!(format!(
-        "Bounded current {concern} consideration: {}. Other retained dispositions remain subject to current consumer validation.",
+        "Bounded current {concern} consideration: {}. Changed concerns remain pending until reconsidered.",
         args["reason"].as_str().unwrap()
     ));
     if value["dispositions"].as_array().unwrap().iter().any(|r| {
@@ -178,6 +200,7 @@ pub(crate) fn setup_view(current: &Value, changed: &[String]) -> Result<Value, C
         if assessment["assessment_due"] == true {
             let assessment_need = json!({"job":"assess-setup","scope":assessment["scope"],
                 "concerns":assessment["due_concerns"],"changed_dependencies":assessment["changed_dependencies"],
+                "reassessment_concerns":assessment["reassessment_concerns"],
                 "reason":"Current setup sources or consumer observations need consideration."});
             // A package transition requires the migration judgment before the
             // payload writer can admit refresh.
@@ -198,7 +221,6 @@ pub(crate) fn setup_view(current: &Value, changed: &[String]) -> Result<Value, C
         let guidance_in_scope = if consumers.is_empty()
             && configuration["setup_assessment"].is_object()
             && crate::native_config::module_enabled(&current["configuration"], "verification")
-            && current["verification"]["source"]["manifest_revision"] == "absent"
         {
             let config = &current["configuration"];
             let instructions = config["agent_instructions_file"]
@@ -238,9 +260,15 @@ pub(crate) fn setup_view(current: &Value, changed: &[String]) -> Result<Value, C
             result["consumer_needs"] = json!(consumers);
         }
         if let Some(source) = guidance_in_scope {
+            let manifest_missing =
+                current["verification"]["source"]["manifest_revision"] == "absent";
             result["changed_guidance_follow_through"] = json!({"source":source,
-                "procedure":".agentic-workspace/skills/workspace-setup-jumpstart/references/consumers.md",
-                "use":"If this work changes the guidance, re-enter start after writing it. This scope currently has no Verification manifest. If the task introduces a reusable check, nominate the documented check with --setup-consumer verification and use its admitted action before validation."});
+            "procedure":".agentic-workspace/skills/workspace-setup-jumpstart/references/consumers.md",
+            "use":if manifest_missing {
+                "If this work changes the guidance, re-enter start after writing it. This scope currently has no Verification manifest. If the task introduces a reusable check, nominate the documented check with --setup-consumer verification and use its admitted action before validation."
+            } else {
+                "If this work changes a documented check, re-enter start after writing it and compare the selected route's command and path scope with the new expectation. If they differ, nominate the gap with --setup-consumer verification and use the repaired route's admitted action."
+            }});
         }
         return Ok(result);
     }
