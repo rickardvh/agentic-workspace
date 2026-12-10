@@ -15,6 +15,12 @@ judgment; name the affected outcome. Continue independent work while a gap remai
 
 ## Connect the evidenced need
 
+When a current owner observation is missing or shows a gap, nominate the need
+with its source and consumer through [ordinary start](../../workspace-startup/references/ordinary.md#current-material-and-needs).
+Use the returned owner route even when Configuration reports `already-current`,
+`settled`, or `owner-managed`. Keep the need in the current work across setup
+effects until the owner result answers it or you establish a concrete limit.
+
 Use only the relevant branch below, reusing adequate existing state.
 
 - **Checking rules:** follow [proof selection](../../workspace-proof-selection/SKILL.md)
@@ -30,8 +36,12 @@ Use only the relevant branch below, reusing adequate existing state.
   `commands`. Protocol `steps` and `authority_refs` can retain the source rule
   and what the check establishes. Use the repository's
   actual execution environment; configuring a route does not establish readiness.
-  Re-enter the same work through `start`, select the returned strategy/check,
-  execute its exact admitted action and interpret the actual receipt. If native
+  Re-enter the same work through `start`, retaining the need and the affected
+  `--changed` paths. If compact output omits the checks, open the need's
+  `owner_detail` reference (also available as `detail_refs["/verification"]`).
+  Select the scoped `execution_requests` entry using the current work context,
+  then [invoke the admitted `proof.report` action](../../workspace-proof-selection/references/execute.md)
+  and interpret its actual receipt. If native
   execution cannot support the required environment, keep the scoped gap explicit;
   a host check may supply operational evidence without becoming an admitted receipt.
 - **A future-useful lesson:** use the current Memory advisory publication request

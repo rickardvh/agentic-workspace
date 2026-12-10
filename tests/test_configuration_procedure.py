@@ -276,9 +276,20 @@ def test_setup_job_prepares_bounded_behavior_and_assessment(tmp_path, shared_cor
     assert detail["value"]["remaining_restrictions"] == fresh["decision_packet"]["blockers"]
     assert selected["configuration_behavior"]["observation"]["selected_source"] != "GUIDE.md"
 
-    job = call()["configuration_write"]["setup_job_request"]
-    job["arguments"] = {"job": "assess-setup", "concern": "instructions"}
-    selected_assessment = call(request=job, projection="compact")
+    need = {
+        "id": "guide-check",
+        "kind": "need",
+        "summary": "The reusable check documented in GUIDE.md needs a scoped route.",
+        "source": {"reference": "GUIDE.md", "coverage": "bounded", "producer": "acting-agent"},
+        "setup_consumer": "verification",
+    }
+    initial = call(material=[need], projection="compact")
+    setup = initial["setup_context"]
+    assert [row["job"] for row in setup["needed"]] == ["assess-setup"]
+    step = setup["next_step"]
+    assert step["answer_shape"] == {"job": "assess-setup", "concern": "instructions", "scope": "repository"}
+    assert setup["consumer_needs"][0]["owner"] == "verification"
+    selected_assessment = call(**(step["input"] | {"answer": step["answer_shape"]}))
     question = selected_assessment["setup_context"]["choices"][0]["request"]
     prepared = call(
         **{
@@ -290,9 +301,16 @@ def test_setup_job_prepares_bounded_behavior_and_assessment(tmp_path, shared_cor
     )
     action = prepared["decision_packet"]["primary_action"]
     assert action["operation_id"] == "configuration.write"
-    result = call(invocation=action)
+    result = call(invocation=action, material=[need], projection="compact")
     assert result["setup_result"]["effect"] == "committed"
     assert result["setup_result"]["consumer_verification"]["consumers"][0]["status"] == "verified"
+    continuation = result["continuation"]["result"]["setup_context"]
+    assert continuation["needed"] == []
+    handoff = continuation["consumer_needs"][0]
+    assert handoff["material_id"] == need["id"]
+    assert handoff["owner"] == "verification"
+    assert handoff["status"] == "owner-follow-through"
+    assert handoff["owner_detail"].startswith("detail:verification:")
     saved = json.loads((workspace / "configuration-assessment.json").read_text())
     assert saved["dispositions"][0]["observation"]["owner"] == "startup-adapter"
     quiet = call(projection="compact")
@@ -317,6 +335,38 @@ def test_setup_job_prepares_bounded_behavior_and_assessment(tmp_path, shared_cor
     assert selected["setup_context"]["choices"]
     assert all(path.read_bytes() == value for path, value in before.items())
     assert "setup_context" not in call(task="Fix the parser's empty-input handling", projection="compact")
+
+    provenance = workspace / "payload-provenance.json"
+    original = provenance.read_text()
+    provenance.write_text(json.dumps(json.loads(original) | {"managed_revision": "previous-installation"}))
+    refresh = call(projection="compact")["setup_context"]
+    assert [row["job"] for row in refresh["needed"]] == ["refresh-payload"]
+    assert refresh["next_step"]["answer_shape"] == {"job": "refresh-payload"}
+    (tmp_path / "GUIDE.md").write_text("Use the required review convention and run the check again after a correction.\n")
+    both = call(material=[need], projection="compact")["setup_context"]
+    assert [row["job"] for row in both["needed"]] == ["refresh-payload", "assess-setup"]
+    assert both["next_step"]["answer_shape"] == {"job": "refresh-payload"}
+    provenance.write_text(original)
+    stale = call(material=[need], projection="compact")["setup_context"]
+    assert stale["needed"][0]["changed_dependencies"] == ["GUIDE.md"]
+    assert stale["next_step"]["answer_shape"] == step["answer_shape"]
+
+    config = workspace / "config.toml"
+    config.write_text(config.read_text() + "\n[modules]\nenabled = []\n")
+    excluded = call(material=[need], projection="compact")["setup_context"]
+    assert excluded["consumer_needs"] == [
+        {"owner": "verification", "status": "excluded", "reason": "Current module policy excludes this owner.", "material_id": "guide-check"}
+    ]
+    bounded = excluded["next_step"]
+    assert bounded["answer_shape"]["concern"] == "<one returned concern>"
+    answer = bounded["answer_shape"] | {"concern": "modules"}
+    Draft202012Validator(bounded["answer_schema"]).validate(answer)
+    assert call(**(bounded["input"] | {"answer": answer}))["setup_context"]["concern"] == "modules"
+
+    config.write_text("[workspace]\nenabled = false\n")
+    disabled = call(material=[need], projection="compact")
+    assert disabled["status"] == "inactive"
+    assert "setup_context" not in disabled
 
 
 def test_setup_job_preserves_other_owner_gap_and_unfinished_resume(tmp_path, shared_core_binary, native_cli):

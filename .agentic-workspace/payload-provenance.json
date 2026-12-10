@@ -1,6 +1,6 @@
 {
   "kind": "agentic-workspace/payload-provenance/v1",
-  "managed_revision": "sha256:f5ebdc694643ce7d51e4bb3cc359335d41018b0140034ed2c4b92ea1621d347a",
+  "managed_revision": "sha256:3646440271c5ba4c1d8fc5aacbc46484ca0a95177b5ba11367fc490d8f7d216a",
   "payload_capabilities": [
     "installed-state-sync-v2"
   ],

@@ -14,7 +14,15 @@ struct Material {
     source: Source,
     #[serde(default)]
     dependencies: Vec<Dependency>,
+    setup_consumer: Option<SetupConsumer>,
     work: Option<Value>,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "kebab-case")]
+enum SetupConsumer {
+    Verification,
+    Planning,
+    Memory,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -57,6 +65,8 @@ pub(crate) fn view(target: &Path, work: &Value, input: &[Value]) -> Result<Value
                 .as_ref()
                 .is_some_and(|s| s.is_empty() || s.len() > 256)
             || item.dependencies.len() > 16
+            || (item.setup_consumer.is_some()
+                && (item.kind != "need" || item.source.reference == "unknown"))
         {
             return Err(CoreError::new("invalid bounded current material fields"));
         }

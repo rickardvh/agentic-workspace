@@ -45,7 +45,22 @@ or a missing continuation when the next native operation or needed fact depends
 on it; adequate completed work needs no final resolution call.
 
 Use a surfaced setup assessment when it can change this work or an applicable
-source requires it. It supplies current installed guidance when repository copies
+source requires it. Answer the due job and scope in `setup_context.next_step`
+using its returned `input` with `answer` added. Send that complete object to
+`start --input -` or `start --input <file>` for each setup step. For example,
+in PowerShell, with the returned result decoded using `ConvertFrom-Json -AsHashtable`:
+
+```powershell
+$step = $result.setup_context.next_step
+$step.input.answer = $step.answer_shape
+$step.input | ConvertTo-Json -Compress -Depth 100 | agentic-workspace start --input -
+```
+
+Replace placeholders with the actual bounded judgment before submission.
+The selected job travels in `input.setup` when needed for a later answer.
+After an effect, inspect its
+current continuation for any remaining setup job or consumer need. The
+assessment supplies current installed guidance when repository copies
 are old or missing. Refresh package bytes through Configuration when needed or
 explicitly required by payload policy; optional assessment is no extra deliverable.
 Unchanged deferred choices need no repeated question. Revisit them only when their
@@ -85,6 +100,13 @@ you actually know. Omitted source and coverage remain `unknown`; `cli-caller`
 identifies the submitting transport, not an authenticated person or agent.
 These flags create ordinary `material`, with no retention, authority or proof.
 An asserted revision does not check a file's current bytes.
+
+For a concrete gap in Verification, Planning or Memory, add
+`--setup-consumer verification`, `--setup-consumer planning` or
+`--setup-consumer memory` to `--need` and `--source`. Keep the actual task and
+the changed paths it depends on. `setup_context.consumer_needs` carries the
+owner route independently of Configuration assessment and payload status.
+Structured inputs can put the same name in the need's `setup_consumer` field.
 
 If current reentry is already held in a file, `start --input <reentry.json>` with
 the single-finding flags keeps that task and its earlier answers and material.

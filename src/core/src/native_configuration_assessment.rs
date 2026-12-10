@@ -131,22 +131,24 @@ fn read(root: &Dir, source: &str) -> Result<Option<Value>, CoreError> {
     Ok(deps::read(root, source)?
         .map(|b| serde_json::from_slice(&b).unwrap_or(json!({"kind":"unrecognized-preserved"}))))
 }
-fn references(root: &Dir, scope: &str, extra: &[String]) -> Result<Vec<String>, CoreError> {
-    // Configuration and explicitly declared governing sources are mechanical
-    // dependencies. Other repository sources belong here only when the agent
-    // selected them as inputs to its judgment, not merely because they exist.
-    let mut paths = vec![".agentic-workspace/config.toml".to_owned()];
-    if scope == "machine-local" {
-        paths.push(".agentic-workspace/config.local.toml".into());
-    }
-    for source in [
-        ".agentic-workspace/config.toml",
-        if scope == "machine-local" {
-            ".agentic-workspace/config.local.toml"
-        } else {
-            ".agentic-workspace/config.toml"
-        },
-    ] {
+const CONFIG: &str = ".agentic-workspace/config.toml";
+const LOCAL_CONFIG: &str = ".agentic-workspace/config.local.toml";
+pub(crate) const CONCERNS: [&str; 6] = [
+    "instructions",
+    "diagnostics",
+    "assignment",
+    "modules",
+    "invocation",
+    "preferences",
+];
+
+fn governing_sources(root: &Dir, scope: &str) -> Result<Vec<String>, CoreError> {
+    let mut paths = Vec::new();
+    let mut configured_instructions = false;
+    for source in [CONFIG, LOCAL_CONFIG]
+        .into_iter()
+        .filter(|source| *source == CONFIG || scope == "machine-local")
+    {
         if let Some(bytes) = deps::read(root, source)? {
             let config: toml::Value =
                 toml::from_str(std::str::from_utf8(&bytes).map_err(err)?).map_err(err)?;
@@ -155,6 +157,7 @@ fn references(root: &Dir, scope: &str, extra: &[String]) -> Result<Vec<String>, 
                 .and_then(|v| v.get("agent_instructions_file"))
                 .and_then(toml::Value::as_str)
             {
+                configured_instructions = true;
                 paths.push(path.into());
             }
             if let Some(sources) = config
@@ -171,6 +174,21 @@ fn references(root: &Dir, scope: &str, extra: &[String]) -> Result<Vec<String>, 
             }
         }
     }
+    // Adoption supplies a root adapter even when Configuration does not own
+    // delivery of a selected source.
+    if !configured_instructions {
+        paths.push("AGENTS.md".into());
+    }
+    Ok(paths)
+}
+
+fn references(root: &Dir, scope: &str, extra: &[String]) -> Result<Vec<String>, CoreError> {
+    let mut paths = governing_sources(root, scope)?;
+    paths.push(CONFIG.into());
+    if scope == "machine-local" {
+        paths.push(LOCAL_CONFIG.into());
+    }
+    // Other sources participate only after an agent selects them for review.
     paths.extend(extra.iter().cloned());
     paths.sort();
     paths.dedup();
@@ -669,6 +687,28 @@ fn view_inner(
     result["setup_assessment"]["settlement_boundary"] = json!(
         "integration_complete settles Configuration assessment only. Owner-managed concerns certify no readiness: use the responsible current owner when readiness is needed. Pending authorized setup work must retain an unfinished disposition."
     );
+    if !reviewed {
+        let guidance = governing_sources(&root, scope)?;
+        let absent_revision = digest(&Option::<String>::None)?;
+        let concerns = if compatibility == "compatible"
+            && ((!comparison.changed.is_empty()
+                && comparison
+                    .changed
+                    .iter()
+                    .all(|path| guidance.contains(path)))
+                || (record.is_null()
+                    && guidance.iter().any(|path| {
+                        observed.iter().any(|source| {
+                            &source.identity == path
+                                && source.revision.as_ref() != Some(&absent_revision)
+                        })
+                    }))) {
+            &CONCERNS[..1]
+        } else {
+            &CONCERNS[..]
+        };
+        result["setup_assessment"]["due_concerns"] = json!(concerns);
+    }
     result["setup_assessment"]["owner_managed_concerns"] = json!(
         record["dispositions"]
             .as_array()
@@ -699,17 +739,10 @@ fn view_inner(
     if selected {
         result["setup_assessment"]["material"] = material()?;
         result["setup_assessment"]["concerns"] = json!(
-            [
-                "instructions",
-                "diagnostics",
-                "assignment",
-                "modules",
-                "invocation",
-                "preferences"
-            ]
-            .into_iter()
-            .map(|concern| json!({"concern":concern,"settlement":settlement(concern)}))
-            .collect::<Vec<_>>()
+            CONCERNS
+                .into_iter()
+                .map(|concern| json!({"concern":concern,"settlement":settlement(concern)}))
+                .collect::<Vec<_>>()
         );
         result["setup_assessment"]["judgment_schema"] = json!({
             "type":"object","required":["coverage","dispositions"],
@@ -1017,6 +1050,7 @@ pub(crate) fn revalidate_saved(
             assessment["integration_complete"] = json!(false);
             assessment["assessment_due"] = json!(true);
             assessment["changed_consumers"] = json!(changed);
+            assessment["due_concerns"] = json!(changed);
             restrict(config_write);
         } else if config_write[field]["status"] == "settled" {
             config_write[field]

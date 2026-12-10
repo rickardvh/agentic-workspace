@@ -4,7 +4,7 @@
 
 Generated from the same `native_cli` declaration used by the native executable. The main AW skill is the ordinary agent procedure; this page is tool reference, not a mandatory command loop.
 
-- Contract digest: `sha256:8a1851c90db8233c7b02029d3f0b0f8aff7caff5c6395e4926d2c0a2e00b98c3`
+- Contract digest: `sha256:06a7b592fec4d9a7c6dc73f4150c04daad4f24a0e11b155c8aeaca5cfb828827`
 - Program: `agentic-workspace`
 - Command count: 6
 
@@ -34,6 +34,7 @@ Generated from the same `native_cli` declaration used by the native executable. 
 | `--observation` | — | — | Nominate one current finding through start, without a JSON file; use --source for its actual provenance. Mutually exclusive with --need. |
 | `--need` | — | — | Nominate one unmet prerequisite through start, without a JSON file; keep the current task. Mutually exclusive with --observation. |
 | `--source` | — | — | Actual source reference for --observation or --need; omitted provenance remains unknown. |
+| `--setup-consumer` | — | verification, planning, memory | Route a task-evidenced integration need to its current owner. Requires --need and --source. |
 | `--source-revision` | — | — | Known source revision for the single finding; an asserted revision is not a checked dependency or authority. |
 | `--coverage` | — | bounded, partial, unknown | Actual source coverage for the single finding (default: unknown). |
 | `--input` | — | — | JSON input file, or - for stdin; start accepts current owner requests or work context; invoke accepts a complete invocation/work envelope, carriage plus --reference, or a bare exact action with explicit original work context. |

@@ -151,11 +151,7 @@ fn setup_step(full: &Value, context: &Value, carried: bool) -> Result<Option<Val
             && entry["selector"]
                 .as_str()
                 .unwrap()
-                .starts_with(if setup["job"].is_null() {
-                    "request:configuration_write:"
-                } else {
-                    "request:setup_context:"
-                })
+                .starts_with("request:setup_context:")
     }) else {
         return Ok(None);
     };
@@ -192,7 +188,18 @@ fn setup_step(full: &Value, context: &Value, carried: bool) -> Result<Option<Val
     step["use"] = json!(
         "Submit input unchanged with only answer. The input carries the selected job, work and earlier answers; owners reobserve sources. This step grants no write or readiness authority."
     );
-    if choosing {
+    if setup["job"].is_null() && setup["concerns"].is_array() {
+        let arguments = &request["arguments"];
+        let concerns = &setup["concerns"];
+        step["question"] = json!("Which current setup concern needs consideration in this scope?");
+        step["answer_shape"] = arguments.clone();
+        if arguments["concern"].is_null() {
+            step["answer_shape"]["concern"] = json!("<one returned concern>");
+        }
+        step["answer_schema"] = json!({"type":"object","required":["job","scope","concern"],
+            "additionalProperties":false,"properties":{"job":{"const":arguments["job"]},
+                "scope":{"const":arguments["scope"]},"concern":{"enum":concerns}}});
+    } else if choosing {
         let subjects: Vec<_> = choices
             .unwrap()
             .iter()
@@ -243,7 +250,9 @@ fn setup_selection_recovery(
     else {
         return Ok(None);
     };
-    if full["configuration_write"]["selected_setup_job"].is_object() {
+    if full["configuration_write"]["selected_setup_job"].is_object()
+        || select_entry(full, context, selected).is_ok()
+    {
         return Ok(None);
     }
     let prefix = format!("{}:sha256:", setup_work(context)?);
@@ -259,9 +268,14 @@ fn setup_selection_recovery(
     // fresh native job selection is the only recovery; old source/ref validity
     // remains unknown until that selection has been established again.
     let mut current = full.clone();
-    current["setup_context"] = json!({"status":"selection-context-required",
-        "request":full["configuration_write"]["setup_job_request"],
-        "reason":"The selected setup job is absent from this input. Re-select the current job before answering its choice; the previous choice reference is not admitted."});
+    let setup = &mut current["setup_context"];
+    setup["status"] = json!("selection-context-required");
+    setup["reason"] = json!(
+        "The selected setup job is absent from this input. Resubmit the previous next_step.input with answer added, or reselect the job. The previous choice reference alone is not admitted."
+    );
+    if setup["request"].is_null() {
+        setup["request"] = full["configuration_write"]["setup_job_request"].clone();
+    }
     let mut result = project_start(current, context.clone(), projection)?;
     let view = if projection == "carried" {
         &mut result["view"]
@@ -886,6 +900,14 @@ fn compact(full: &Value, context: &Value, carried: bool) -> Result<Value, CoreEr
         }
         let mut setup = full["setup_context"].clone();
         references(&mut setup, &request_entries(full, context)?);
+        for need in setup["consumer_needs"].as_array_mut().into_iter().flatten() {
+            if need["status"] == "owner-follow-through" {
+                let path = format!("/{}", need["owner"].as_str().unwrap());
+                if let Some(detail) = result["detail_refs"].get(&path) {
+                    need["owner_detail"] = detail.clone();
+                }
+            }
+        }
         if let Some(step) = setup_step(full, context, carried)? {
             setup["next_step"] = step;
         }
