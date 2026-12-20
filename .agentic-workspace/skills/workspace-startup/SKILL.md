@@ -10,6 +10,11 @@ sources suffice, work directly. A new session or context loss alone requires no
 AW call, specialist read or duplicate plan. Reuse observations while their relevant
 sources and scope remain current and their content is still available.
 
+When asked what governs a kind of work or what changing a practice would affect,
+use [the read-only explanation](../workspace-instruction-correction/references/review.md#explain-the-current-process-or-a-proposed-change).
+Use current sources and read-only owner queries. Skip assessment, repair and
+publication for that request.
+
 **Re-enter `start` when this task changes applicable guidance or introduces a
 reusable contributor check.** Do this after writing or discovering the relevant
 change and before the next dependent edit or check, including changes you wrote

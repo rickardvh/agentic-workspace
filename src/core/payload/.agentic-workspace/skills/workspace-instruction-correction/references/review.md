@@ -1,4 +1,4 @@
-# Review retained knowledge for useful improvements
+# Explain or review a development practice
 
 Use when the user requests a repository-improvement review. Start from what the
 repository and its components already know; the user need not nominate a finding.
@@ -6,11 +6,38 @@ Agree on a bounded subject from the request and current repository intent. A
 repository-wide request permits selective discovery, not an exhaustive health claim.
 Keep the result in the response or existing work owner; create no report archive.
 
-## Select evidence before diagnosing
+## Explain the current process or a proposed change
+
+Take the subject from the question, such as a kind of work, a path or a named
+decision. Read the [selected sources](#select-evidence) needed for that subject.
+Use directly readable authority first and request live facts only where the
+answer depends on them. Use only reads or read-only previews. Leave setup,
+configuration, instructions, advice, proof and work records as they are.
+
+Explain the practical consequence first. Identify the goal, the applicable
+requirements and evidence, and which defaults or methods the agent can vary.
+Use actual sources to identify any decision reserved for a human. Compare
+authority, revision, shared/local/task scope and exceptions before calling two
+directions inconsistent. Distinguish what an instruction asks from what an
+observed tool or check enforces. Cite the controlling source and re-read it
+when its relevant revision changes.
+
+For a prospective question, describe the current policy and the proposed
+difference separately. Trace declared relationships and selected evidence to
+affected guidance, commitments and checks. Identify independent requirements
+that would still apply. Mark inferred effects and uninspected areas, and
+distinguish decisions needing reconsideration from code that would need a
+change. Keep the alternative hypothetical.
+
+Report material coverage limits. When a source or runtime is unavailable,
+explain what the readable sources support and name the exact missing source
+or query. Leave live state, admission and unobserved effects unresolved.
+
+## Select evidence
 
 Use sufficient current context already available. When current owner information
 is missing, follow [ordinary entry](../../workspace-startup/references/ordinary.md)
-with the actual review task. Inspect returned source references, owner context and
+with the actual question or review task. Inspect returned source references, owner context and
 exact `detail_refs` for the question being considered. Follow an owner's returned
 read/query request through [owner carriage](../../workspace-startup/references/owners.md).
 Select activities by meaning through the current semantic-route selection request;
@@ -33,16 +60,12 @@ re-propose its already-admitted correction. Matching bytes alone do not establis
 active advice. If the current disposition cannot be obtained, name that uncertainty
 and the missing owner query rather than asserting that another repair is needed.
 
-Where available, consider at least two different source-owner classes whose
+For a diagnosis, consider different source owners where their
 evidence could change the same repository outcome. For example, compare a retained
 intent interpretation with a scoped instruction, advisory workaround or proof gap.
 These are examples, not a required module list. Use the selected owners' current
 requests when current admission, source state or effects matter. Direct reads of
 declared source material can establish observations, not owner admission.
-An absent/disabled owner or unavailable runtime is a coverage limit, never proof
-that no improvements exist. Follow the same bounded source-reading path when AW
-is unavailable and leave native custody, permissions and effects unknown.
-
 Read canonical code, docs, rules or checks implicated by those observations under
 the [evidence rules](../../workspace-startup/references/evidence.md). Record exact
 file/section or request references, revisions, scope and dependencies. Separate
@@ -52,6 +75,8 @@ Changed or unsupported advice cannot govern a repair. Check counterevidence and
 legitimate version/environment/scope differences before declaring a conflict.
 
 ## Make a small set of supported decisions
+
+Continue here only for a review seeking improvements.
 
 Group symptoms only when current evidence supports a shared underlying cause or
 simplification. Explain that relationship; several warnings alone do not prove it.
