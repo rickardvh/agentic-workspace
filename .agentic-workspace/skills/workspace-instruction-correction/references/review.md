@@ -1,10 +1,9 @@
 # Explain or review a development practice
 
-Use when the user requests a repository-improvement review. Start from what the
-repository and its components already know; the user need not nominate a finding.
-Agree on a bounded subject from the request and current repository intent. A
-repository-wide request permits selective discovery, not an exhaustive health claim.
-Keep the result in the response or existing work owner; create no report archive.
+Use when the user asks how work is governed, what a change would affect, or
+why a development practice produces an unwanted result. Take a bounded subject
+from the request and current repository intent. A broad request permits
+selective discovery. Keep the result in the response or existing work record.
 
 ## Explain the current process or a proposed change
 
@@ -78,12 +77,19 @@ legitimate version/environment/scope differences before declaring a conflict.
 
 Continue here only for a review seeking improvements.
 
-Group symptoms only when current evidence supports a shared underlying cause or
-simplification. Explain that relationship; several warnings alone do not prove it.
-Keep genuinely independent issues and unresolved facts distinct. Consider positive
-opportunities, such as eliminating repeated work or a compensating method, even
-when no test fails. Stop optional collection when it cannot change the disposition;
-preserve required coverage and disclose material unknowns.
+Pick a representative decision and inspect what the agent could read and do
+before making it. A failure report identifies a case to investigate. Use the
+actual entry, action and evidence to test the likely cause, including evidence
+against it. If sound testing guidance reached the agent after it chose tests,
+repair that connection while preserving the guidance and independent checks.
+If the goal is settled but guidance is missing, express the scoped decision
+in its proper source. Conflicting or stale guidance needs current authority and
+scope checked. If the permitted operation itself fails, locate the code that
+owns it. A valid choice or an adequate process can stand. Also look for
+simplifications when work succeeds at avoidable cost.
+
+Group symptoms when evidence supports a common cause. Stop optional collection
+when it cannot change the disposition and disclose material unknowns.
 
 For each worthwhile result, tell the maintainer:
 
@@ -102,24 +108,22 @@ owner. Hypotheses, stale evidence and distinct human-owned choices stay explicit
 
 ## Advance the selected result
 
-Use [initiative latitude](opportunity.md) and the [destination procedure](destination.md)
-for the current proposal. A review request authorises investigation; it does not
-itself authorise every suggested write. Effective latitude selects proposal,
-report or no-action; publication still needs the destination's authority. Keep
-reporting-only review read-only. Ask only for an owner-required bounded human
-decision, not approval of semantic inference or an unavailable capability.
+Use [initiative latitude](opportunity.md) where initiative depends on it.
+Keep investigation and proposals read-only until the current request or
+standing authority covers the write. When the human still owns a choice,
+explain the behavioural trade-off and carry their answer into the proposal.
 
-For an authorised code/doc/method correction, name the exact source change and
-check its resulting bytes and behavior. For managed sources, answer and invoke
-the current owner's exact request/action. For unfinished legitimate work, use the
-repository's existing issue procedure or
-[Planning intake](../../../planning/skills/planning-work/references/intake.md),
-carrying the outcome, source evidence, scope and proof; confirm the saved work.
-Filing work establishes a route, not a repaired repository. A defer/no-action
-result names the reason and any affected action; it creates no suppression record.
+Apply an authorised process repair through [the shared change path](destination.md#establish-or-change-a-development-decision),
+carrying the settled outcome, scope and authority. Check the source change
+and whether fresh relevant work encounters it before the decision. Reconsider
+obsolete advice through [related findings](related.md) where it still matters.
+Keep independent checks, useful rationale and unresolved work. An observed
+later decision supports the scoped effect. Lifetime savings remain unmeasured.
 
-After a correction, verify the controlling source and use its owner's fresh view.
-Follow [destination reconciliation](destination.md) for affected projections and
-superseded advice; preserve independent evidence, rationale and unresolved work.
-Do not advance hashes or statuses just to silence pressure. Finish with the
-confirmed effect or owned next step and its honest remaining limits.
+For an implementation defect, make the authorised repair at its code owner
+and verify the affected operation. For unfinished work, use its existing issue
+or [Planning intake](../../../planning/skills/planning-work/references/intake.md)
+when continuity needs it. Report a saved follow-up as pending work. For a
+no-change result, give the reason and its scope. Keep useful evidence with the
+current task or source. No additional learning record is needed for routine
+improvements or no-change outcomes.

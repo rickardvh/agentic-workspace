@@ -5,9 +5,9 @@ description: Review retained repository knowledge on request, or apply a correct
 
 # Apply a correction or useful finding
 
-When the user asks what worthwhile improvements the repository's retained
-knowledge supports, begin with the [selected review](references/review.md).
-The user need not supply a finding or know the components that hold it.
+When the user asks why work keeps going wrong or taking too much effort, or
+asks what to improve, begin with the [selected review](references/review.md).
+The user can describe the experience or outcome in ordinary terms.
 
 During ordinary work, use [related findings](references/related.md) when
 already-relevant retained facts together could change the next action or claim.

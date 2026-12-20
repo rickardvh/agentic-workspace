@@ -25,6 +25,10 @@ When asked to establish how agents should work in this repository, start with
 Use the project's existing sources and ask only about consequential decisions
 that still need an answer.
 
+When asked why a practice is causing failures or avoidable work, or how it
+could improve, use [selected review](../workspace-instruction-correction/references/review.md).
+Inspect a real case and carry any authorised repair through the decision change path.
+
 **Re-enter `start` when this task changes applicable guidance or introduces a
 reusable contributor check.** Do this after writing or discovering the relevant
 change and before the next dependent edit or check, including changes you wrote

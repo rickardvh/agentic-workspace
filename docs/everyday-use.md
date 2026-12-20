@@ -74,6 +74,16 @@ A previous passing result may be reusable when the code and other relevant input
 <a id="preserve-a-useful-lesson-or-decision"></a>
 <a id="improve-a-method-within-current-authority"></a>
 
+## Improve a development practice
+
+> Why do we keep adding brittle tests? Find the smallest worthwhile change and
+> apply it if our current policy authorises it.
+
+The agent should inspect a real case before proposing a change. For example,
+useful testing guidance may need to reach the agent before it chooses what
+to test. Ask what changed at that point, what the agent verified and which
+checks still apply.
+
 ## Keep something useful from the work
 
 Retain information when it is likely to change a future decision:
