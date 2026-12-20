@@ -88,7 +88,10 @@ uncertain effect, [recover or observe its current outcome](../../workspace-start
 before retrying. Continue from the confirmed progress. Reverting a source edit
 leaves external effects and evidence to be reconsidered through their owners.
 
-Observe fresh selection for the affected work after an admitted disposition.
+## Confirm the result
+
+For both direct and resumed changes, observe fresh selection for the affected
+work after an admitted disposition.
 Confirm that resolved compensation no longer governs the decision and that
 independent safety facts, missing evidence, current commitments and unresolved
 choices survive. Changed source, policy or receiver evidence can make advice
