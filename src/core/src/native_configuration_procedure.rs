@@ -8,6 +8,8 @@ pub(crate) const READ: &str = "configuration/observe-behavior/v1";
 pub(crate) const JOB: &str = "configuration/setup-job/v1";
 pub(crate) const CURRENT_JOB: &str = "configuration/current-setup-job/v1";
 pub(crate) const ASSESS: &str = "configuration/assess-concern/v1";
+const UNFINISHED: [&str; 4] = ["pending", "deferred", "blocked", "unavailable"];
+
 pub(crate) fn job_declarations() -> Vec<Value> {
     let concerns = json!({"enum":crate::native_configuration_assessment::CONCERNS});
     vec![
@@ -22,6 +24,36 @@ pub(crate) fn job_declarations() -> Vec<Value> {
             "reason":{"type":"string","minLength":1,"maxLength":4096},"resume":{"type":"string","minLength":1,"maxLength":4096},
             "dependencies":{"type":"array","maxItems":64,"uniqueItems":true,"items":{"type":"string","maxLength":4096}}}}}),
     ]
+}
+
+pub(crate) fn assessment_answer(behavior: &Value, properties: &Value) -> (Value, Value) {
+    let settlement = if behavior["setup_witness"].is_object() {
+        Some("working")
+    } else if behavior["setup_settlement"]["terminal_disposition"] == "owner-managed" {
+        Some("handled-by-owner")
+    } else {
+        None
+    };
+    let judgments: Vec<_> = settlement
+        .into_iter()
+        .chain(["excluded", "not-relevant"])
+        .chain(UNFINISHED)
+        .collect();
+    let mut shape = json!({
+        "judgment":settlement.unwrap_or("pending"),
+        "reason":"<current consumer evidence or gap>"
+    });
+    if settlement.is_none() {
+        shape["resume"] = json!("<next responsible owner and action>");
+    }
+    let schema = json!({
+        "type":"object","required":["judgment","reason"],"additionalProperties":false,
+        "properties":{"judgment":{"enum":judgments},"reason":properties["reason"],
+            "resume":properties["resume"],"dependencies":properties["dependencies"]},
+        "if":{"required":["judgment"],"properties":{"judgment":{"enum":UNFINISHED}}},
+        "then":{"required":["resume"],"properties":{"resume":{"pattern":"\\S"}}}
+    });
+    (shape, schema)
 }
 
 /// Mechanical postimage preparation stays with Configuration. The caller only
@@ -57,7 +89,7 @@ pub(crate) fn assessment_proposal(
         )?;
         if witness.is_null() {
             return Err(CoreError::new(format!(
-                "Cannot record 'working' for {concern}: no current consumer observation is available. Use an unfinished judgment with the exact owner and next action, or handled-by-owner where supported."
+                "Cannot record 'working' for {concern}: no current consumer observation is available. Re-enter start for the current setup_context.next_step. Use an unfinished judgment with its next action when the concern remains applicable."
             )));
         }
         row["observation"] = witness;
@@ -69,12 +101,14 @@ pub(crate) fn assessment_proposal(
                 "This concern requires an actual consumer observation or an unfinished judgment",
             ));
         }
-    } else if matches!(status, "pending" | "deferred" | "blocked" | "unavailable") {
+    } else if UNFINISHED.contains(&status) {
         let resume = args["resume"]
             .as_str()
             .filter(|s| !s.trim().is_empty())
             .ok_or_else(|| {
-                CoreError::new("Unfinished setup needs its exact owner and next action")
+                CoreError::new(
+                    "Unfinished setup needs its exact owner and next action in resume. Use the current setup_context.next_step.",
+                )
             })?;
         row["resume"] = json!(resume);
     }
@@ -326,7 +360,7 @@ pub(crate) fn setup_view(current: &Value, changed: &[String]) -> Result<Value, C
         }
         "assess-setup" if configuration["setup_assessment"]["record_request"].is_object() => {
             let question = if selected["concern"] == "instructions" {
-                "Was the selected instruction source delivered by the startup adapter? Record that observation for instructions. Follow any documented check through Verification."
+                "What does the current startup-adapter observation establish about instruction delivery? Follow any documented check through Verification."
             } else {
                 "What changed for this concern, what actually works, and what owner or action remains? Configuration supplies source bindings and consumer observations."
             };
@@ -367,8 +401,23 @@ fn consumer_view(concern: &str, current: &Value) -> Value {
     let behavior = &current["configuration_behavior"];
     let observation = &behavior["observation"];
     match concern {
-        "instructions" if observation["current"]["status"] == "source-context-delivered" => {
-            json!({"status":"verified","owner":"startup-adapter","message":"The selected instruction source was delivered.","source":observation["selected_source"]})
+        "instructions" => {
+            let adapter_status = &observation["current"]["status"];
+            let mut consumer = json!({
+                "owner":"startup-adapter","source":observation["selected_source"],
+                "adapter_status":adapter_status
+            });
+            if adapter_status == "source-context-delivered" {
+                consumer["status"] = json!("verified");
+                consumer["message"] = json!("The selected instruction source was delivered.");
+            } else {
+                consumer["status"] = json!("owner-check-required");
+                consumer["message"] =
+                    json!("The current startup adapter has not established instruction delivery.");
+                consumer["next_request"] =
+                    current["configuration_write"]["behavior_request"].clone();
+            }
+            consumer
         }
         "preferences" if behavior["status"] == "observed" => {
             json!({"status":"verified","owner":"configuration","message":"The selected scope's effective preferences were observed.","scope":behavior["setup_scope"]})

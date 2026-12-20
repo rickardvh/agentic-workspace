@@ -222,10 +222,12 @@ fn setup_step(full: &Value, context: &Value, carried: bool) -> Result<Option<Val
                 json!({"value":request["arguments"]["value"]})
             }
             Some(crate::native_configuration_procedure::ASSESS) => {
-                let schema = &presentation["next_step"]["answer_schema"]["properties"];
-                step["answer_schema"] = json!({"type":"object","required":["judgment","reason"],"additionalProperties":false,
-                    "properties":{"judgment":schema["judgment"],"reason":schema["reason"],"resume":schema["resume"]}});
-                json!({"judgment":"pending","reason":"<current consumer evidence or gap>","resume":"<next responsible owner/action if unfinished>"})
+                let (shape, schema) = crate::native_configuration_procedure::assessment_answer(
+                    &full["configuration_behavior"],
+                    &presentation["next_step"]["answer_schema"]["properties"],
+                );
+                step["answer_schema"] = schema;
+                shape
             }
             Some(crate::native_configuration_procedure::JOB) => request["arguments"].clone(),
             _ => {
@@ -1554,6 +1556,14 @@ fn select_entry(full: &Value, context: &Value, selected: &Value) -> Result<Value
         .filter(|entry| entry["reference"] == *selected)
         .collect();
     if matches.len() != 1 {
+        if selected
+            .as_str()
+            .is_some_and(|reference| reference.starts_with("request:setup_context:"))
+        {
+            return Err(error(
+                "Setup reference is stale or not owner-issued. Re-enter start with the current work and use the fresh setup_context.next_step.",
+            ));
+        }
         return Err(error("unknown, ambiguous, or stale operating reference"));
     }
     let selected_entry = matches.remove(0);
@@ -1732,9 +1742,22 @@ fn use_selected(
                 .as_object()
                 .ok_or_else(|| error("owner request answer must be an arguments object"))?;
             let mut request = selected_entry["envelope"].clone();
+            let setup_assessment = selector.starts_with("request:setup_context:")
+                && request["request_kind"] == crate::native_configuration_procedure::ASSESS;
             let arguments = request["arguments"]
                 .as_object_mut()
                 .ok_or_else(|| error("owner request arguments must be an object"))?;
+            if setup_assessment
+                && ["concern", "scope"].into_iter().any(|key| {
+                    supplied
+                        .get(key)
+                        .is_some_and(|value| arguments.get(key) != Some(value))
+                })
+            {
+                return Err(error(
+                    "A setup assessment answer cannot change the selected concern or scope. Reselect the setup job and use its current setup_context.next_step.",
+                ));
+            }
             // Only argument material is caller-authored. Exact request identity,
             // revisions and task binding stay owner-issued; the normal owner
             // schema and currentness path validates the resulting proposal.
