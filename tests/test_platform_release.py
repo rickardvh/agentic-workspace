@@ -1,8 +1,11 @@
 """Complete native inventory and compiler-free consumer admission boundaries."""
 
 import json
+import os
+import shutil
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -64,6 +67,43 @@ def inventory(tmp_path):
             )
         )
     return tmp_path, data
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX shared executable directory")
+def test_smoke_isolates_consumer_tools_from_colocated_rust(inventory, monkeypatch):
+    import first_contact
+
+    root, data = inventory
+    prefix_bin = root / "shared-bin"
+    prefix_bin.mkdir()
+    required_tools = ("git", "node", "npm", "uv")
+    for name in (*required_tools, "cargo", "rustc"):
+        tool = prefix_bin / name
+        tool.touch(mode=0o755)
+    monkeypatch.setenv("PATH", str(prefix_bin))
+
+    target = release.current_platform()["target"]
+    row = next(item for item in data["platforms"] if item["target"] == target)
+    archive_path = root / row["native_archive"]["asset"]
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        archive.writestr("agentic-workspace", "")
+    row["native_archive"] = release.asset(archive_path)
+    (root / release.MANIFEST).write_text(json.dumps(data))
+
+    def check_path(env):
+        for name in required_tools:
+            assert Path(shutil.which(name, path=env["PATH"])).samefile(prefix_bin / name)
+        assert not shutil.which("cargo", path=env["PATH"])
+        assert not shutil.which("rustc", path=env["PATH"])
+
+    monkeypatch.setattr(release, "run", lambda args, *, cwd, env: check_path(env))
+    monkeypatch.setattr(first_contact, "journey", lambda command, repo, env: check_path(env))
+    receipt = root / f"platform-consumer-{target}.json"
+    expected = json.loads(receipt.read_text())
+    expected["inventory_sha256"] = release.digest(root / release.MANIFEST)
+    receipt.unlink()
+    release.smoke(root, receipt)
+    assert json.loads(receipt.read_text()) == expected
 
 
 @pytest.mark.parametrize(

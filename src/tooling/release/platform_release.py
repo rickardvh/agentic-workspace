@@ -222,28 +222,34 @@ def assemble(inputs, directory):
     load(directory)
 
 
+def consumer_path(root: Path, tools: dict[str, str]) -> str:
+    if os.name == "nt":
+        directories = [Path(tools[name]).parent for name in ("node", "git", "uv")]
+        directories.append(Path(os.environ["SystemRoot"]) / "System32")
+    else:
+        # A shared prefix such as /usr/local/bin can also contain Rust.
+        bin_dir = root / "bin"
+        bin_dir.mkdir()
+        for name, executable in tools.items():
+            (bin_dir / name).symlink_to(Path(executable).absolute())
+        directories = [bin_dir, Path("/usr/bin"), Path("/bin")]
+    return os.pathsep.join(str(path) for path in dict.fromkeys(directories))
+
+
 def smoke(directory, receipt):
+    """Consumer PATH contains Git and Node, but neither Cargo nor rustc."""
     from first_contact import journey
 
-    """Consumer PATH contains Git and Node, but neither Cargo nor rustc."""
     data = load(directory)
     row = next(p for p in data["platforms"] if p["target"] == current_platform()["target"])
-    uv, node, npm, git = (shutil.which(name) for name in ("uv", "node", "npm", "git"))
-    if not all((uv, node, npm, git)):
+    tools = {name: shutil.which(name) for name in ("uv", "node", "npm", "git")}
+    if not all(tools.values()):
         raise ValueError("Consumer probe requires uv, Node, npm and Git")
+    uv, npm, git = (tools[name] for name in ("uv", "npm", "git"))
     with tempfile.TemporaryDirectory(prefix="aw-platform-consumer-") as tmp:
         root = Path(tmp)
         env = {k: v for k, v in os.environ.items() if not k.startswith(("AGENTIC_WORKSPACE_", "PYTHON", "UV_PROJECT_", "VIRTUAL_ENV"))}
-        env["PATH"] = os.pathsep.join(
-            dict.fromkeys(
-                [
-                    str(Path(node).parent),
-                    str(Path(git).parent),
-                    str(Path(uv).parent),
-                    *([str(Path(os.environ["SystemRoot"]) / "System32")] if os.name == "nt" else ["/usr/bin", "/bin"]),
-                ]
-            )
-        )
+        env["PATH"] = consumer_path(root, tools)
         if any(shutil.which(tool, path=env["PATH"]) for tool in ("rustc", "cargo")):
             raise ValueError("Consumer PATH still exposes Rust")
         python_repo = root / "python"
