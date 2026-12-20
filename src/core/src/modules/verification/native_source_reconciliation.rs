@@ -38,7 +38,9 @@ pub(crate) fn extend_contract(owner: &mut Value) -> Result<(), CoreError> {
     owner["requests"].as_array_mut().unwrap().push(json!({
         "kind":REQUEST,"result_kind":"agentic-workspace/source-reconciliation/v1",
         "input_schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":false,
-            "properties":{"relation_id":{"type":"string"},"binding_revision":{"type":"string"},"proposal_revision":{"type":"string"},"answer":{"enum":["confirm","defer"]},"read_references":{"type":"array","minItems":1,"maxItems":16,"uniqueItems":true,"items":{"type":"string"}},"judgments":{"type":"object","maxProperties":64,
+            "properties":{"relation_id":{"type":"string"},"binding_revision":{"type":"string"},"proposal_revision":{"type":"string"},"answer":{"enum":["confirm","defer"]},"read_references":{"type":"array","minItems":1,"maxItems":16,"uniqueItems":true,"items":{"type":"string"}},
+                "consumer_references":{"type":"array","minItems":1,"maxItems":GROUP_SIZE,"uniqueItems":true,"items":{"type":"string"}},
+                "judgments":{"type":"object","maxProperties":64,
                 "additionalProperties":{"type":"object","additionalProperties":false,
                     "properties":{"disposition":{"enum":["updated","reviewed-current"]},"reason":{"type":"string","minLength":1,"maxLength":4096}},
                     "required":["disposition","reason"]}}},"required":["binding_revision","judgments"]}}));
@@ -1231,7 +1233,48 @@ fn grouped_view(
             .map(|key| (key.clone(), all[key].clone()))
             .collect(),
     );
-    if let Some(selected) = selected {
+    let consumer_references = request.and_then(|r| r["arguments"].get("consumer_references"));
+    let mut selection_seed = None;
+    if let Some(references) = consumer_references {
+        if binding["relation_id"] == "canonical-sources" {
+            return Err(err("consumer selection requires a governed-scope relation"));
+        }
+        bind_authority(&mut group, inputs.configuration);
+        selection_seed = Some(digest(&group)?);
+        let references = strings(references);
+        if references.is_empty()
+            || references.len() > GROUP_SIZE
+            || references
+                .iter()
+                .any(|reference| !all.contains_key(reference))
+        {
+            return Err(err(
+                "select one to 64 current consumers of this governed relation",
+            ));
+        }
+        let repeats_current_group = selected.as_ref().is_some_and(|prior| {
+            let postimages = prior["work_postimages"].as_object().unwrap();
+            postimages.keys().collect::<BTreeSet<_>>() == references.iter().collect()
+        });
+        if !repeats_current_group
+            && references
+                .iter()
+                .any(|reference| !uncovered.contains(reference))
+        {
+            return Err(err(
+                "selected consumer already has current coverage; select only pending consumers",
+            ));
+        }
+        group["work_postimages"] = Value::Object(
+            references
+                .into_iter()
+                .map(|reference| {
+                    let postimage = all[&reference].clone();
+                    (reference, postimage)
+                })
+                .collect(),
+        );
+    } else if let Some(selected) = selected {
         group = selected;
     }
     bind_authority(&mut group, inputs.configuration);
@@ -1242,7 +1285,14 @@ fn grouped_view(
     {
         json!({"status":"current","obligations":binding["sources"].as_object().unwrap().keys().collect::<Vec<_>>(),"requests":[],"action":null,"decisions":[],"evidence":evidence[0]})
     } else {
-        group_view(inputs, request, context, group, &membership)?
+        group_view(
+            inputs,
+            request,
+            context,
+            group,
+            &membership,
+            selection_seed.as_deref(),
+        )?
     };
     if output["status"] == "current" && !uncovered.is_empty() {
         output["status"] = json!("partial");
@@ -1344,6 +1394,7 @@ fn group_view(
     context: Context<'_>,
     binding: Value,
     membership: &str,
+    selection_seed: Option<&str>,
 ) -> Result<Value, CoreError> {
     let Inputs {
         target,
@@ -1360,10 +1411,19 @@ fn group_view(
     let source_revision = digest(&json!([revision, membership]))?;
     view["source_revision"] = json!(source_revision);
     let path = publication_path(target, &binding)?;
-    let issued = json!({"kind":"agentic-workspace/public-request/v1","owner":"verification","id":REQUEST,"request_kind":REQUEST,
+    let mut issued = json!({"kind":"agentic-workspace/public-request/v1","owner":"verification","id":REQUEST,"request_kind":REQUEST,
         "owner_revision":contract["owners"].as_array().unwrap().iter().find(|o|o["owner"]=="verification").unwrap()["revision"],
         "source_revision":source_revision,"capability_revision":contract["revision"],"task_identity":work,
         "arguments":{"relation_id":binding["relation_id"],"binding_revision":revision,"judgments":{}}});
+    if selection_seed.is_some() {
+        issued["arguments"]["consumer_references"] = json!(
+            binding["work_postimages"]
+                .as_object()
+                .unwrap()
+                .keys()
+                .collect::<Vec<_>>()
+        );
+    }
     let mut material_request = issued.clone();
     material_request["arguments"]["read_references"] = json!(
         sources
@@ -1379,9 +1439,20 @@ fn group_view(
         )?;
         let mut expected = issued.clone();
         expected["arguments"] = request["arguments"].clone();
+        let mut read_revision = revision.as_str();
+        if let Some(seed) =
+            selection_seed.filter(|seed| request["arguments"]["binding_revision"] == *seed)
+        {
+            // Only a material read may select consumers from the default group
+            // offer. Judgments must use the newly issued selected binding.
+            expected["source_revision"] = json!(digest(&json!([seed, membership]))?);
+            read_revision = seed;
+        }
         if *request != expected
-            || request["arguments"]["binding_revision"] != revision
+            || request["arguments"]["binding_revision"] != read_revision
             || request["arguments"]["judgments"] != json!({})
+            || request["arguments"].get("answer").is_some()
+            || request["arguments"].get("proposal_revision").is_some()
         {
             return Err(err(
                 "source material request is stale or differs from the exact owner request",
@@ -1503,7 +1574,10 @@ fn group_view(
             "completion_authority":false,"semantic_truth":"judgment-not-mechanically-proven"});
         let proposal_revision = digest(&proposal)?;
         view["proposal"] = proposal;
-        let arguments = json!({"relation_id":binding["relation_id"],"binding_revision":revision,"judgments":judgments,"proposal_revision":proposal_revision});
+        let mut arguments = json!({"relation_id":binding["relation_id"],"binding_revision":revision,"judgments":judgments,"proposal_revision":proposal_revision});
+        if selection_seed.is_some() {
+            arguments["consumer_references"] = issued["arguments"]["consumer_references"].clone();
+        }
         let decisions = json!([{"id":"source-reconciliation","question":"Confirm your source assessment for this exact group after checking the supplied sources and resulting work, or defer if the evidence is insufficient. This is an agent/domain judgment; no human approval is required and no independent review is granted.",
                 "material":view["proposal"],
                 "basis":crate::restriction_basis("task-requirement", &json!(source_revision), REQUEST, &view["proposal"]),
