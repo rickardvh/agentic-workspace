@@ -29,7 +29,8 @@ that still need an answer.
 reusable contributor check.** Do this after writing or discovering the relevant
 change and before the next dependent edit or check, including changes you wrote
 yourself. Use the same task and pass its affected paths with `--changed`. Follow
-any due `setup_context.next_step`. If the task needs a documented check whose
+the due setup choice when its affected action or claim is needed for this work,
+or an applicable source requires it. If the task needs a documented check whose
 scoped Verification route is missing or stale, follow
 [consumer setup](../workspace-setup-jumpstart/references/consumers.md) before
 running the check. The same procedure covers a concrete Planning or Memory gap.
