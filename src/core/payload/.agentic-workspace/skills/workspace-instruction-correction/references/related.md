@@ -36,12 +36,35 @@ be valid. Name its actual source/owner and proof. Finding a relationship grants 
 new write authority, cannot silently narrow the original task and cannot turn a
 human-owned purpose or equal-authority choice into an inferred requirement.
 
-## Verify the correction, then reconsider only affected material
+## Follow the changed decision through its consumers
 
-Check the controlling source's actual postimage and the affected behavior before
-claiming a fix. Reassess each selected conclusion that depended on the former
-condition. A matched dependency hash, successful edit or refreshed interpretation
-alone does not establish substantive resolution or whole-lesson absorption.
+Compare the previous and intended behaviour at the applicable scope. Follow
+declared relationships and selected evidence to guidance, retained advice,
+active work and proof that relied on the former decision. Identify where the
+relationship is inferred or coverage is incomplete. A future policy change
+can require reconsidering a plan or check without authorising a rewrite of
+current code. Preserve accepted work, independent requirements and prior
+evidence within their supported scope.
+
+For narrowing or withdrawal, revise the controlling source and the affected
+connection so the former directive ceases to apply. For a managed instruction,
+use its [supported revision](../../workspace-instruction-authoring/references/publish.md).
+Remove the obsolete obligation or reduce its scope while retaining independent
+rules. Keep useful historical rationale in its existing source. An unavailable
+authority or unsupported effect leaves that part pending with the exact source
+and viable owner action or proposal. Continue safe independent work.
+
+Check the controlling source's actual postimage and the affected behaviour
+before claiming a fix. A successful edit or refreshed interpretation alone
+cannot establish substantive resolution or whole-lesson absorption.
+
+For a governed relation, use the current Verification reconciliation request.
+When the default group includes consumers outside the review, select the exact
+pending repository-relative paths with `consumer_references` on its material
+request. Select the governing sources and reviewed postimages with
+`read_references`. Use the returned judgment and exact confirmation request.
+Inspect which consumers the proposal binds before confirming. Fresh entry should
+credit only actual reviews and leave the outstanding consumers visible.
 
 Use the receiving owner's current view or continuation to determine what remains.
 For affected Memory advice, follow its
@@ -53,6 +76,17 @@ and preserves the note text; do not delete it or rewrite hashes to suppress it.
 Intent interpretations use their own reconciliation request, and Verification
 gaps use their own evidence/claim requests. One owner's result settles none of
 the others automatically. An unavailable owner leaves its disposition unresolved.
+
+## Resume an interrupted change
+
+When another session needs to continue, preserve the intended difference,
+confirmed writes and exact owner references, pending consequences and effects
+whose outcome is uncertain in the existing issue, work record or
+[Planning continuation](../../../planning/skills/planning-work/references/continuity.md).
+On resumption, reobserve the relevant source revisions and authority. For an
+uncertain effect, [recover or observe its current outcome](../../workspace-startup/references/owners.md#recover-after-a-missing-result)
+before retrying. Continue from the confirmed progress. Reverting a source edit
+leaves external effects and evidence to be reconsidered through their owners.
 
 Observe fresh selection for the affected work after an admitted disposition.
 Confirm that resolved compensation no longer governs the decision and that

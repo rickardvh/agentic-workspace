@@ -24,7 +24,9 @@ to deliver the current meaning before the relevant design, edit or check.
 Reuse a connection that already works. Resolve a missing consumer through
 [consumer setup](../../workspace-setup-jumpstart/references/consumers.md) when
 the work actually needs it. Reconcile affected material as part of the same
-change. Compare the resulting source and selection with the intended scope,
+change using [the consequence and recovery path](related.md#follow-the-changed-decision-through-its-consumers)
+when the decision replaces existing guidance or leaves dependent work.
+Compare the resulting source and selection with the intended scope,
 including an unrelated control when the connection changes. Where use depends
 on agent judgement, observe a matching task at the relevant decision before
 claiming observed behaviour.
@@ -69,12 +71,6 @@ permission to rewrite purpose, security or proof floors. If the required support
 operation is absent, name the exact gap; a read-only reviewer can propose a bounded
 source disposition but cannot claim repaired state or AW retention.
 
-Verify the receiving source and its relevant consequence, then reconcile affected
-references/projections and superseded advice through their owners. Narrow, merge
-or retire material only after its value is absorbed or no longer justified;
-preserve distinct rationale, unique work, required evidence and unresolved custody.
-Memory disposition may change metadata, not delete prose. Do not advance a trust
-revision to silence drift. Reconsider a dependent conclusion when its source or
-rationale changes; quiet no-op reentry needs no ledger or permanent suppression.
-Keep unresolved material risk in the existing work/issue/owner context where
-continuation needs it, not a new generic conflict backlog.
+Check the source and its relevant consequence. Use the same
+[consequence and recovery path](related.md#follow-the-changed-decision-through-its-consumers)
+when a correction changes what dependent sources or work should do.

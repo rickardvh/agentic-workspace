@@ -50,8 +50,9 @@ judgement. Ask the agent:
 > Review the API files affected by this contract change. Identify which remain
 > consistent, which need changes and what evidence supports that judgement.
 
-Continue until every affected group is covered. A still-correct file needs no
-artificial edit. The [scoped-instruction example](package/scoped-instructions.md#source-reconciliation)
+The agent should record only the consumers actually reviewed and report any
+remaining groups. A still-correct file needs no artificial edit.
+The [scoped-instruction example](package/scoped-instructions.md#source-reconciliation)
 explains this review obligation. Save the declaration through the supported
 instruction operation; ordinary background reading does not create a write.
 
@@ -126,6 +127,11 @@ A new project rule or method usually needs no module. A separately reusable capa
 
 ## Change or undo a customisation
 
-Ask the agent to locate the existing rule, setting or skill and change that source, rather than adding a competing copy. Inspect the diff and check the affected behaviour again. Remove obsolete advice when its assumptions no longer hold.
+> Withdraw the general endpoint coverage rule, keeping the streaming replay
+> and the release checks. Update the guidance that depended on it and show
+> where the change takes effect.
 
-If AW rejects a change, preserve the existing files and inspect the reported conflict. Do not bypass the rejection by hand-editing package-managed state. See [Troubleshooting](troubleshooting.md).
+The agent should revise the controlling source, find affected work and checks
+and verify that later work uses the new policy. If the change is interrupted,
+it should retain what took effect, what remains and which outcome it needs to
+check before continuing. For a blocked update, see [Troubleshooting](troubleshooting.md).
