@@ -13,6 +13,36 @@ choices from current repository instructions and supported scripts. Ask only for
 a missing user-owned decision, credential, external access or explicit human
 judgment; name the affected outcome. Continue independent work while a gap remains.
 
+## Establish the process needed for the first task
+
+Start with the intended work and the decision or evidence it needs. If the
+request is broad, propose a small starting scope. Read the declared entry
+points and the actual contracts, scripts and configuration relevant to that
+scope. Reuse an adequate process and say what the intended task can already
+use. An adequate process requires no setup write.
+
+Use portable [change design](../../workspace-change-design/SKILL.md) and
+[testing judgement](../../workspace-proof-selection/references/select.md) where
+project policy leaves discretion. Recover routine facts such as existing check
+commands from their source. Observe live prerequisites when needed. Ask only
+about a consequential decision the sources leave with the human or domain
+owner. Explain a concrete choice and how each option would affect the work.
+
+Apply an authorised decision through [the shared change path](../../workspace-instruction-correction/references/destination.md#establish-or-change-a-development-decision).
+Keep the project's current authoritative locations, including assigned external
+authority. If a necessary project decision has no home, use a small
+project-owned source that fits the repository. Record the local difference
+and its scope, using the portable method as a reference. If an assigned external
+source is inaccessible, name the affected decision and continue independent
+work.
+
+Connect any remaining evidenced need below and observe its use when the
+intended task reaches that decision or check. Report what the task can now do
+and any scoped deferral or missing prerequisite. Keep shared decisions and
+machine-local preferences in their own sources so package refresh or removal
+can manage its files independently. Preserve deliberate exclusions and
+deferrals during refresh.
+
 ## Connect the evidenced need
 
 When a current owner observation is missing or shows a gap, nominate the need

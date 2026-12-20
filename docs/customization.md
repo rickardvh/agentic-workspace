@@ -2,6 +2,17 @@
 
 Configure AW when you have a project rule, local preference or repeatable procedure worth preserving. You do not need to configure every capability before starting work. Repository setup installs AW's integration files; it does not choose project policy or create optional task records.
 
+## Start with the first useful task
+
+> Set this repository up for agent-driven development using what is already
+> here. Help me settle only the missing project decisions for our first API change.
+
+Your agent can use existing policies and check commands, ask about a decision
+such as which API clients you need to support, and connect an authorised answer
+to the work that needs it. The agent checks what the first task can use and
+reports any remaining decision. A project with enough guidance and working
+checks can keep those sources as they are.
+
 ## Choose the scope first
 
 | What you want to preserve | Where it belongs |

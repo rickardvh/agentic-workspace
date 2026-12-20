@@ -20,6 +20,11 @@ use [the decision change path](../workspace-instruction-correction/references/de
 Carry the authorised change through its source and relevant consumers. A
 temporary direction applies to the current work at its stated scope.
 
+When asked to establish how agents should work in this repository, start with
+[the first useful task](../workspace-setup-jumpstart/references/consumers.md#establish-the-process-needed-for-the-first-task).
+Use the project's existing sources and ask only about consequential decisions
+that still need an answer.
+
 **Re-enter `start` when this task changes applicable guidance or introduces a
 reusable contributor check.** Do this after writing or discovering the relevant
 change and before the next dependent edit or check, including changes you wrote

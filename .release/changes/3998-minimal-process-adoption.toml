@@ -1,0 +1,3 @@
+schema_version = "agentic-workspace/release-change/v1"
+bump = "minor"
+summary = "Start repository adoption from a real task and specialise only the project decisions the task needs."
