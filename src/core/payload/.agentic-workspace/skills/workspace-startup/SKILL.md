@@ -20,11 +20,17 @@ use [the decision change path](../workspace-instruction-correction/references/de
 Carry the authorised change through its source and relevant consumers. A
 temporary direction applies to the current work at its stated scope.
 
+When asked to establish how agents should work in this repository, start with
+[the first useful task](../workspace-setup-jumpstart/references/consumers.md#establish-the-process-needed-for-the-first-task).
+Use the project's existing sources and ask only about consequential decisions
+that still need an answer.
+
 **Re-enter `start` when this task changes applicable guidance or introduces a
 reusable contributor check.** Do this after writing or discovering the relevant
 change and before the next dependent edit or check, including changes you wrote
 yourself. Use the same task and pass its affected paths with `--changed`. Follow
-any due `setup_context.next_step`. If the task needs a documented check whose
+the due setup choice when its affected action or claim is needed for this work,
+or an applicable source requires it. If the task needs a documented check whose
 scoped Verification route is missing or stale, follow
 [consumer setup](../workspace-setup-jumpstart/references/consumers.md) before
 running the check. The same procedure covers a concrete Planning or Memory gap.

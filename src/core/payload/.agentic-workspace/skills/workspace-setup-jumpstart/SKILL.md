@@ -7,8 +7,10 @@ description: Resolve setup or configuration, preserve evidenced repository worki
 
 Use this method when task-relevant repository evidence exposes useful missing
 setup, the user asks to configure AW, or `start` reports setup or refresh needing
-attention. For a missing task consumer, follow [consumer setup](references/consumers.md)
-directly; package currency and enabled modules do not settle that work.
+attention. When the user wants to establish how agents should work in this
+repository, start with [the first useful task](references/consumers.md#establish-the-process-needed-for-the-first-task).
+For a missing task consumer, follow [consumer setup](references/consumers.md)
+directly. Package currency and enabled modules do not settle either request.
 For a Configuration change, select a due job through the request in current
 `setup_context`. For explicit setup when ordinary entry is quiet, resolve this
 request in the same work context:
