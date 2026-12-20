@@ -12,6 +12,15 @@ In a repository with API guidance configured, the agent can find that guidance a
 
 For a typo, a direct edit and proportionate checking may be enough. Plans, retained lessons and delegation are optional aids, not evidence that the agent used AW properly.
 
+## Understand a project practice
+
+> What governs testing for API changes here, and which choices are still mine?
+
+You can also ask what replacing a coverage target with contract-based testing
+would affect. Ask for the applicable requirements, choices and sources. The
+agent should keep a possible change hypothetical and explain any limits on
+what it could verify from the available sources.
+
 <a id="continue-work-or-receive-a-worker-result"></a>
 
 ## Stop and continue later

@@ -1,0 +1,3 @@
+schema_version = "agentic-workspace/release-change/v1"
+bump = "minor"
+summary = "Guide ordinary questions about existing development practices and proposed revisions through read-only, scope-limited source inspection."
