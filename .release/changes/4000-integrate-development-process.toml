@@ -1,3 +1,3 @@
 schema_version = "agentic-workspace/release-change/v1"
 bump = "patch"
-summary = "Align the development-process guides and keep unrelated setup assessments outside ordinary process changes."
+summary = "Align the development-process guides with the repository's reconciled product purpose."
