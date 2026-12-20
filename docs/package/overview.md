@@ -1,9 +1,10 @@
 # How AW fits into a project
 
-AW helps a coding agent find project guidance, continue unfinished work and reuse
-lessons from earlier tasks. It works alongside the agent's normal editor, shell,
-source tree and review process. Start with [Getting started](../agentic-workspace-install.md)
-to try it; this page explains the model behind that experience.
+AW helps you maintain the process your coding agent uses to work on the project.
+You can ask how the work is governed, establish or revise a decision, and see
+where an authorised change took effect. AW supplies the agent with relevant
+sources and supported operations alongside its editor, shell and review process.
+Start with [Getting started](../agentic-workspace-install.md) to try it.
 
 ## Keep project context where it belongs
 

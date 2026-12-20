@@ -4,15 +4,30 @@ This file states Agentic Workspace's durable product intent. It is a shaping and
 
 ## Purpose
 
-Agentic Workspace is the next developmental stage of repository agent instructions: a quiet, repo-native system for **operating context** and **dynamic control**.
+Agentic Workspace helps humans understand, change and improve the development
+process that produces their software. Maintaining that process as a repository
+asset improves the prospects of reliable outcomes and lower lifetime completion
+cost while preserving human intent and required protections.
 
-A repository may preserve a small amount of context because its availability materially changes how an agent should operate: intent, authority, ownership, current state, procedures, constraints, proof expectations, learned lessons, or other capability-owned facts. AW makes the relevant part of that context and control cheaply reachable for the current task without turning those projections into new authority.
+The human supplies product purpose, consequential priorities and reserved
+decisions. An authorised agent helps make choices precise, updates their
+existing sources, follows the effects to relevant work and checks what changed.
+Questions about current practice or possible changes can be answered from
+sources and read-only observations. The same change path supports adopting a
+new decision, revising or withdrawing one, and applying a justified improvement.
+
+Operating context and dynamic control support that work. AW makes relevant
+intent, procedures, constraints, proof expectations and current state reachable
+at the decisions they affect. Their original sources retain authority.
 
 For agents, the ordinary interface is **skills-first**. One canonical AW skill teaches how to use the product; specialized package or repository skills add reusable procedure only when materially useful. Repository/local instructions and config retain policy and constraints, domain owners retain current state/evidence, and the shared Rust-backed runtime provides exact current information, admission/currentness, bounded mutations/effects, and recovery. The agent or human supplies semantic judgment and performs the work.
 
 AW should not try to model everything the repository knows. Ordinary source, documentation, tests, history, and other canonical repository contents remain where they belong. A knowledge graph, RAG/indexing system, semantic repository model, or richer knowledge service may be a useful module, but it is not the core product.
 
-The product should make the correct operating path cheaper than broad repository scavenging, preserve human intent across time, and reduce total successful-completion cost without becoming a visible workflow framework or a second source of truth.
+Evaluate process changes through their observed effects at the relevant point
+of use. A simpler procedure, an earlier source or restored discretion can
+improve development as much as an added rule. Publication, delivery and observed
+behaviour support different claims. Lifetime payoff remains an empirical question.
 
 ## Core operating model
 
@@ -254,7 +269,8 @@ A change is not validated merely because its requested slice landed. Ask whether
 - kept stability, version, and platform support claims behind current final-admission evidence and explicit platform proof;
 - removed, derived, backgrounded, or replaced older machinery where a new abstraction was introduced.
 
-Question new work when it does not materially improve operating context, dynamic control, reusable procedure, programmable instruction composition, or a module's bounded contribution to that loop.
+Judge new work by its contribution to reliable development, human control of
+the process or total successful-completion cost.
 
 ## Compact operating rule
 
