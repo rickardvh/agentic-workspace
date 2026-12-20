@@ -1,3 +1,38 @@
+## Establish or change a development decision
+
+Start from the requested future behaviour and the sources that already govern
+it. Preserve the reason, binding constraints, defaults, delegated choices and
+exceptions that affect the outcome. Establish where and for how long the
+decision applies. A new decision needs no prior failure. A suggestion or
+task-only direction supplies no authority to publish shared guidance.
+
+Use the [intent method](../../workspace-intent-discovery/references/intent.md)
+only if different readings would materially change the result. Resolve routine
+choices from the sources. If a substantive choice belongs to the human, explain
+the trade-off and propose an option. Leave unsettled thresholds, permissions and
+requirements open.
+
+[Choose the controlling source](#decide-which-source-should-change) and revise
+it in place when it exists. Reobserve the relevant source and authority before
+writing. Preserve independent requirements and unrelated edits. Use
+[instruction authoring](../../workspace-instruction-authoring/SKILL.md) when
+the destination is a scoped instruction. An existing project document can
+remain authoritative, with an instruction or method linking to it where needed.
+
+Follow the [working-rule connection](../../workspace-setup-jumpstart/references/working-rules.md#connect-the-rule-to-its-consumer)
+to deliver the current meaning before the relevant design, edit or check.
+Reuse a connection that already works. Resolve a missing consumer through
+[consumer setup](../../workspace-setup-jumpstart/references/consumers.md) when
+the work actually needs it. Reconcile affected material as part of the same
+change. Compare the resulting source and selection with the intended scope,
+including an unrelated control when the connection changes. Where use depends
+on agent judgement, observe a matching task at the relevant decision before
+claiming observed behaviour.
+
+Report the practical change, where it is saved, the effect you observed and
+any consequence still pending. Follow the user's existing authorisation through
+these steps without asking for separate decisions about storage or verification.
+
 ## Decide which source should change
 
 For an enduring repository prerequisite, use
