@@ -63,19 +63,18 @@ Review the repository before allowing execution. See [security](security/threat-
 
 ## 3. Give your agent a task
 
-> Correct one documentation error. Follow the repository instructions and explain
-> what you changed and checked. Identify the AW startup guidance you consulted.
+> Correct one documentation error and show what you changed and checked.
 
-The agent should identify `.agentic-workspace/skills/workspace-startup/SKILL.md`
-and report the change and its checks. If it missed the startup guidance, use
-[The agent does not use AW](troubleshooting.md#the-agent-does-not-use-aw). A small
-correction need not create a plan, lesson or verification record.
+Inspect the diff and reported check. For a small correction this can be the
+whole task. If the result suggests the agent missed repository guidance, see
+[The agent does not use AW](troubleshooting.md#the-agent-does-not-use-aw).
 
 A fresh session follows the installed `AGENTS.md` pointer without needing the
 setup conversation. Planning, Memory and Verification are available when needed
 without selecting modules during installation. Availability does not establish
 their useful configuration; see the [default policy](package/modules.md#default-availability).
-Continue with [Everyday use](everyday-use.md). For updates,
+Use [Everyday use](everyday-use.md) to understand or change a practice and
+[Configure your project](customization.md) to set up a first task. For updates,
 removal or saved data, see [Your repository and data](package/installed-surfaces.md);
 for an unsuccessful setup, see [Troubleshooting](troubleshooting.md).
 

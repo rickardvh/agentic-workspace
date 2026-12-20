@@ -4,11 +4,13 @@
 [![npm](https://img.shields.io/npm/v/%40agentic-workspace%2Fworkspace-cli)](https://www.npmjs.com/package/@agentic-workspace/workspace-cli)
 [![crates.io](https://img.shields.io/crates/v/agentic-workspace-cli)](https://crates.io/crates/agentic-workspace-cli)
 
-**Persistent, task-relevant project context for coding agents.**
+**Understand and improve how coding agents work in your repository.**
 
-Agentic Workspace (AW) is an open-source developer tool you add to a Git repository to give coding agents persistent, task-relevant project context across sessions.
-
-AW provides skills and command-line tools for finding project guidance, saving unfinished work and lessons, and checking whether earlier verification still applies.
+Agentic Workspace (AW) is an open-source tool for maintaining the development
+process in a Git repository. Ask what governs a task, change a project decision
+in ordinary language or investigate why a practice keeps failing. Your agent
+uses the sources that already govern the work and checks the effect of an
+authorised change where it matters.
 
 Keep your existing coding agent, editor, source tree, tests and review process. Your project can use any programming language or framework.
 
@@ -16,23 +18,10 @@ Keep your existing coding agent, editor, source tree, tests and review process. 
 
 ## Why AW?
 
-**Knowledge about a repository belongs with the repository.** Useful project knowledge should survive a change of session, developer or agent provider, rather than remain trapped in private conversations.
-
-**Not everything about a repository is relevant all the time.** Loading all accumulated guidance and state into every session replaces rediscovery with context overload.
-
-Scoped instructions and on-demand skills are useful foundations. Instructions set rules; skills explain reusable procedures. Neither an ever-longer instruction file nor a growing skill catalogue, by itself, keeps track of where a task stopped or whether earlier evidence still applies.
-
-AW builds on both with saved task records, lessons and verification evidence, plus tools for reading and updating them. The aim is to reduce the cost of completing and maintaining work:
-
-| Team benefit | How AW helps |
-| --- | --- |
-| Less repeated investigation | Find relevant rules, sources and reusable procedures without loading unrelated guidance. |
-| Cheaper continuation and handoffs | Preserve intent, accepted progress and remaining work; give the receiving agent the relevant constraints and expected result. |
-| Fewer repeated explanations | Save project corrections as scoped instructions and useful lessons as advice for later work. |
-| More focused verification | Find relevant checking procedures, reuse evidence when it still applies and identify what remains unverified. |
-| Less dependence on one agent provider | Keep shared project context in the repository rather than one provider's conversation history. |
-
-**Small tasks stay small.** A typo fix does not need Planning, Memory, Verification, delegation, or another artefact merely because those capabilities are available.
+Project goals, constraints and evidence expectations should survive a change of
+session, developer or agent provider. Keeping them usable at the decision they
+affect helps agents preserve human intent and avoid repeated investigation
+and unnecessary rework. A small edit can still proceed with a proportionate check.
 
 ## How it works
 
@@ -44,7 +33,9 @@ The Rust-backed runtime reads applicable rules and saved records, reports releva
 Find the relevant context → Do the work → Update what matters
 ```
 
-Source code, documentation, tests and decisions stay in their existing homes. AW points agents to those sources and saves useful working context alongside them, rather than copying the repository or the conversation into a second knowledge system.
+Source code, documentation, tests and decisions stay in their existing homes.
+AW makes relevant context and permitted operations available to the agent.
+Saved task progress, useful lessons and current evidence can support later work.
 
 [Everyday examples](https://github.com/rickardvh/agentic-workspace/blob/master/docs/everyday-use.md) · [Product model](https://github.com/rickardvh/agentic-workspace/blob/master/docs/package/overview.md) · [Architecture](https://github.com/rickardvh/agentic-workspace/blob/master/docs/architecture.md)
 
@@ -83,17 +74,11 @@ your-repository/
 
 AW setup deliberately adds only a small set of files. Package-managed skills and setup metadata stay separate from your project's configuration, component records, machine-local data, and any output deliberately written back into the repository.
 
-You can express a repository-wide correction in ordinary language:
-
-> For this repository, read the API contract before changing public response fields.
-
-Or make the scope explicitly local:
-
-> Only on this machine, use this executable path when invoking AW.
-
-The agent can save the change in the appropriate instruction or configuration file and verify that it was retained. A promise in chat is not a saved rule, and a local preference should not silently become shared repository policy.
-
-Reusable methods belong in skills. Binding rules belong in instructions or configuration. Current work and evidence stay with the components that maintain them.
+For example, ask to replace an endpoint coverage target with tests of the API
+contract while keeping the existing release checks. The agent should revise
+the controlling source, check the affected guidance and work, and explain what
+changed and what remains pending. Your project can keep a decision in its
+handbook, use a skill for a reusable method, and keep machine settings local.
 
 Setup, refresh, and removal use the same declared file set. Removing AW deletes only integration files that AW can verify it owns, preserves project configuration and saved component records, and refuses to erase edited or unrelated content merely because it sits under an AW path.
 

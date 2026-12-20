@@ -37,6 +37,10 @@ In the next session:
 
 A fresh agent should identify the relevant task rather than assume the last saved plan is today's assignment. If it cannot establish whether an interrupted action took effect, it should investigate or recover that action before repeating it.
 
+For an interrupted policy change, give the next agent the existing work item
+or issue. It can check which updates took effect, continue the pending reviews
+and preserve independent requirements without reconstructing the conversation.
+
 <a id="a-scoped-repository-rule"></a>
 <a id="configuration-without-protocol-copying"></a>
 

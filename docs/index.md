@@ -7,8 +7,8 @@ Use AW with a coding agent in your repository. Start with [Getting started](agen
 | I want to… | Read |
 | --- | --- |
 | Install AW and try it on a task | [Getting started](agentic-workspace-install.md) |
-| Continue work, correct an agent, delegate or check a result | [Everyday use](everyday-use.md) |
-| Set project rules, local preferences and reusable procedures | [Configure your project](customization.md) |
+| Understand, change or improve a practice, or check an agent's work | [Everyday use](everyday-use.md) |
+| Set up the first task, preserve a project decision or adjust a local setting | [Configure your project](customization.md) |
 | Understand saved data, update AW or remove it | [Your repository and data](package/installed-surfaces.md) |
 | Find out why something did not work | [Troubleshooting](troubleshooting.md) |
 
