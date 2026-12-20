@@ -290,10 +290,22 @@ def test_setup_job_prepares_bounded_behavior_and_assessment(tmp_path, shared_cor
     assert step["answer_shape"] == {"job": "assess-setup", "concern": "instructions", "scope": "repository"}
     assert setup["consumer_needs"][0]["owner"] == "verification"
     selected_assessment = call(**(step["input"] | {"answer": step["answer_shape"]}))
-    question = selected_assessment["setup_context"]["next_step"]
-    prepared = call(
-        **(question["input"] | {"answer": {"judgment": "working", "reason": "The selected GUIDE.md was delivered."}})
-    )
+    assessment_step = selected_assessment["setup_context"]
+    assert assessment_step["consumer_verification"]["adapter_status"] == "source-context-delivered"
+    assert assessment_step["consumer_verification"]["source"] == "GUIDE.md"
+    question = assessment_step["next_step"]
+    answer = {"judgment": "working", "reason": "The selected GUIDE.md was delivered."}
+    Draft202012Validator(question["answer_schema"]).validate(answer)
+    for changed_choice in ({"scope": "machine-local"}, {"concern": "preferences"}):
+        with pytest.raises(AssertionError, match="cannot change the selected concern or scope"):
+            call(**(question["input"] | {"answer": answer | changed_choice}))
+    configured = (workspace / "config.toml").read_bytes()
+    (workspace / "config.toml").write_bytes(configured + b"\n# Change the source behind the offered question.\n")
+    with pytest.raises(AssertionError, match=r"stale.*fresh setup_context\.next_step"):
+        call(**(question["input"] | {"answer": answer}))
+    assert not (workspace / "configuration-assessment.json").exists()
+    (workspace / "config.toml").write_bytes(configured)
+    prepared = call(**(question["input"] | {"answer": answer}))
     action = prepared["decision_packet"]["primary_action"]
     assert action["operation_id"] == "configuration.write"
     result = call(**prepared["setup_context"]["invoke_input"])
@@ -416,12 +428,32 @@ def test_setup_job_preserves_other_owner_gap_and_unfinished_resume(tmp_path, sha
     def call(**extra):
         return consume("native", shared_core_binary, native_cli, {**context, **extra})
 
-    def question(concern):
+    def selected_assessment(concern):
         job = call()["configuration_write"]["setup_job_request"]
         job["arguments"] = {"job": "assess-setup", "concern": concern}
         selected = call(request=job)
         assert selected["setup_context"]["consumer_verification"]["status"] == "owner-check-required"
-        return selected["configuration_write"]["concern_assessment_request"]
+        return selected
+
+    def question(concern):
+        return selected_assessment(concern)["configuration_write"]["concern_assessment_request"]
+
+    instructions = selected_assessment("instructions")["setup_context"]
+    assert instructions["consumer_verification"]["adapter_status"] == "absent"
+    step = instructions["next_step"]
+    validator = Draft202012Validator(step["answer_schema"])
+    reason = "The startup adapter does not report delivery."
+    for judgment in ("working", "handled-by-owner", "pending"):
+        assert not validator.is_valid({"judgment": judgment, "reason": reason})
+    unfinished = {"judgment": "pending", "reason": reason, "resume": "Verify delivery through the startup adapter."}
+    validator.validate(unfinished)
+    with pytest.raises(AssertionError, match="no current consumer observation.*setup_context.next_step"):
+        call(**(step["input"] | {"answer": {"judgment": "working", "reason": reason}}))
+    with pytest.raises(AssertionError, match="next action in resume"):
+        call(**(step["input"] | {"answer": {"judgment": "pending", "reason": reason}}))
+    prepared = call(**(step["input"] | {"answer": unfinished}))
+    assert prepared["decision_packet"]["primary_action"]["operation_id"] == "configuration.write"
+    assert not (workspace / "configuration-assessment.json").exists()
 
     pending = question("modules")
     pending["arguments"].update(judgment="pending", reason="Memory state is absent.")

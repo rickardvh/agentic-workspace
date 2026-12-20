@@ -29,11 +29,16 @@ finds edits, an unknown fence or changed policy, report that exact gap. Do not
 download or execute an unverified former binary, copy local records, infer
 permission from portable hashes, or use `--recover` for absent history.
 
-For assessment, answer the selected concern's question: what changed, what
-actually works, and what remains with another owner. Supply `judgment` and
-`reason`, plus `resume` naming the owner and next action for unfinished work.
-Use `working` only for an observed supported consumer; `handled-by-owner` keeps
-diagnostics, Assignment, modules and launch readiness with their actual owners.
+For assessment, read `consumer_verification` and the selected
+`next_step.answer_schema`. Send `next_step.input` unchanged with only `answer`
+added. The input already binds the concern and scope. Supply a listed
+`judgment` and a `reason` grounded in what you observed. Unfinished judgments
+also require `resume` with the responsible owner and next action.
+
+An instructions assessment can record `working` when the startup adapter
+reports delivery of the selected source. When delivery is unobserved, record
+the gap if it affects this work. `handled-by-owner` keeps diagnostics,
+Assignment, modules and launch readiness with their actual owners.
 Configuration supplies current source bindings, observations and the complete
 record internally. It still validates them before publication. If the startup
 step offers several concerns, the choices can include settings whose relevance
