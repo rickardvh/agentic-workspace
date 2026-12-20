@@ -423,6 +423,14 @@ def test_former_selection_requires_exact_current_agent_request(
         authority["affects"].remove(protected_review_effect)
     pr_review_bytes = len(json.dumps(non_resource_contract)) - len(json.dumps(without_pr_review))
     assert 0 < pr_review_bytes < 1_600, pr_review_bytes
+    reconciliation = next(
+        row for row in review_owner["requests"] if row["kind"] == "verification/reconcile-sources/v1"
+    )
+    properties = reconciliation["input_schema"]["properties"]
+    before = len(json.dumps(properties))
+    properties.pop("consumer_references")
+    consumer_scope_bytes = before - len(json.dumps(properties))
+    assert 0 < consumer_scope_bytes < 128, consumer_scope_bytes
     schema_extensions = (
         retention_bytes
         + discovery_bytes
@@ -443,6 +451,7 @@ def test_former_selection_requires_exact_current_agent_request(
         + candidate_continuation_bytes
         + inspect_schema_bytes
         + pr_review_bytes
+        + consumer_scope_bytes
     )
     assert len(json.dumps(non_resource_contract)) - schema_extensions < 81_000
     assert len(json.dumps(contract)) - schema_extensions - resource_schema_bytes < 86_000
