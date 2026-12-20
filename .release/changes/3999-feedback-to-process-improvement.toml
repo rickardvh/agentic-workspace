@@ -1,0 +1,3 @@
+schema_version = "agentic-workspace/release-change/v1"
+bump = "minor"
+summary = "Turn ordinary process feedback into bounded diagnosis and an authorised change at the source that controls the behaviour."
