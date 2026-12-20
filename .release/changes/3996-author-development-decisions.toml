@@ -1,0 +1,3 @@
+schema_version = "agentic-workspace/release-change/v1"
+bump = "minor"
+summary = "Carry ordinary requests for lasting development decisions through their controlling sources and the work that uses them."

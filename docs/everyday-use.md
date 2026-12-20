@@ -40,7 +40,7 @@ A fresh agent should identify the relevant task rather than assume the last save
 <a id="a-scoped-repository-rule"></a>
 <a id="configuration-without-protocol-copying"></a>
 
-## Correct the agent
+## Change how future work is done
 
 Make the lifetime of your correction explicit:
 
@@ -50,7 +50,10 @@ Make the lifetime of your correction explicit:
 
 > Only on this machine, use this executable location.
 
-The first request can remain task-local. The others belong in shared or local instructions/configuration. Ask where the correction was saved and inspect the resulting change. A promise in chat is not persistence. [Configure your project](customization.md) shows the supported destinations.
+The first request applies to the task. For a lasting decision, the agent should
+update the source that governs it, check where future work will encounter the
+change and explain the result. A machine-only choice stays local. [Configure
+your project](customization.md) covers the available sources.
 
 ## Delegate a clearly limited task
 
