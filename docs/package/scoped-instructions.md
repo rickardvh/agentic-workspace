@@ -46,6 +46,17 @@ of the affected adapters. When the contract changes, inspect the returned groups
 until every current consumer is covered. An adapter that is still correct needs
 no artificial edit. `read` alone supplies context without that obligation.
 
+When your review covers only named adapters, ask the agent to record those
+adapters. The assessment shows which files it covers. Unreviewed adapters remain
+pending, including when the reviewed files span multiple groups.
+
+An API caller can start with the governed relation's current
+`verification/reconcile-sources/v1` material request. Set
+`consumer_references` to the exact pending repository-relative paths and
+`read_references` to the governing sources and selected postimages to read.
+Use the returned judgment request and its exact confirmation. The selected
+paths and their current postimages bind the published receipt.
+
 If a broad scope also contains disposable output, add `reconcile_exclude` to
 the admitted rule and name the files or directories to skip during discovery.
 Tracked files and exact inputs remain in scope, and Git ignore rules alone leave

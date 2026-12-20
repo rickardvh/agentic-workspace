@@ -845,6 +845,88 @@ def test_grouped_coverage_resumes_with_exact_membership_and_selective_drift(tmp_
     assert call()["verification"]["source_reconciliation"]["coverage"]["accepted"] == 0
 
 
+def test_governed_subset_publication_crosses_default_group_boundary(tmp_path, shared_core_binary, native_cli):
+    from tests.test_native_public_cli import pin_instructions
+
+    context = repository(tmp_path)
+    instruction = tmp_path / ".agentic-workspace/instructions/feature.md"
+    instruction.write_text(instruction.read_text().replace("reconcile:", "governed_by:"))
+    pin_instructions(tmp_path)
+    for index in range(69):
+        (tmp_path / f"src/item-{index:03}.txt").write_text("current consumer")
+    context["changed"] = ["docs/guide.md"]
+    selected = ["src/item-000.txt", "src/item-068.txt"]
+    guide = "docs/guide.md"
+
+    def call(extra=None):
+        return consume("native", shared_core_binary, native_cli, {**context, **(extra or {})}, host_path=os.environ["PATH"])
+
+    def owner(extra=None):
+        return call(extra)["verification"]["source_reconciliation"]
+
+    initial = owner()
+    assert initial["coverage"]["total"] == 70
+    assert selected[0] in initial["proposal"]["work_postimages"]
+    assert selected[1] not in initial["proposal"]["work_postimages"]
+    material = initial["material_request"]
+    outside = copy.deepcopy(material)
+    outside["arguments"]["consumer_references"] = [selected[0], "docs/context.md"]
+    with pytest.raises(AssertionError, match="current consumers"):
+        owner({"request": outside})
+    material["arguments"].update(consumer_references=selected, read_references=[guide, *selected])
+    read = owner({"request": material})
+    assert {row["reference"] for row in read["material"]} == {guide, *selected}
+    assert set(read["proposal"]["work_postimages"]) == set(selected)
+    assert not (tmp_path / ".agentic-workspace/proof/receipts").exists()
+
+    judgment = read["requests"][0]
+    judgment["arguments"]["judgments"] = {guide: {"disposition": "reviewed-current", "reason": "Reviewed both named consumers."}}
+    proposal = owner({"request": judgment})
+    assert proposal["proposal"]["assessment_semantics"]["scope"]["work_references"] == selected
+    answer = proposal["confirmation_request"]
+    answer["arguments"]["answer"] = "confirm"
+    action = call({"request": answer})["decision_packet"]["primary_action"]
+    for changed in (selected[1], guide):
+        path = tmp_path / changed
+        original = path.read_bytes()
+        path.write_bytes(original + b"\nchanged source")
+        with pytest.raises(AssertionError, match="stale"):
+            call({"invocation": action})
+        assert not (tmp_path / action["arguments"]["receipt_ref"]).exists()
+        path.write_bytes(original)
+
+    published = call({"invocation": action})
+    assert published["status"] == "applied"
+    assert published["value"]["assessment_semantics"]["scope"]["work_references"] == selected
+    receipt = tmp_path / action["arguments"]["receipt_ref"]
+    receipt_bytes = receipt.read_bytes()
+    assert set(json.loads(receipt_bytes)["invocation"]["arguments"]["binding"]["work_postimages"]) == set(selected)
+    # Simulate interruption after projection publication and before effect commit.
+    (tmp_path / published["custody"]["committed"]["path"]).unlink()
+    assert owner()["coverage"]["accepted"] == 0
+    recovered = call({"request": answer})["decision_packet"]["primary_action"]
+    assert recovered == action
+    assert call({"invocation": recovered})["status"] == "applied"
+    assert receipt.read_bytes() == receipt_bytes
+    assert call({"invocation": action})["value"] == published["value"]
+    context["task"] = "Resume review of the remaining consumers"
+    fresh = owner()
+    assert fresh["coverage"]["status"] == "partial"
+    assert fresh["coverage"]["accepted"] == 2
+    assert fresh["coverage"]["pending"] == 68
+    assert set(selected).isdisjoint(fresh["proposal"]["work_postimages"])
+
+    overlap = fresh["material_request"]
+    overlap["arguments"].update(consumer_references=[selected[0], "src/item-001.txt"], read_references=[guide])
+    with pytest.raises(AssertionError, match="already has current coverage"):
+        owner({"request": overlap})
+    next_action = call({"request": answer_for(call)})["decision_packet"]["primary_action"]
+    assert call({"invocation": next_action})["status"] == "applied"
+    remaining = owner()["coverage"]
+    assert remaining["accepted"] == 66
+    assert remaining["pending"] == 4
+
+
 def test_inferred_reconciliation_excludes_only_declared_disposable_output(tmp_path, shared_core_binary, native_cli):
     from tests.test_native_public_cli import pin_instructions
 
