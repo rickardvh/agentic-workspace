@@ -18,6 +18,7 @@ coverage. A passing command alone does not establish the whole outcome.
 Use [the question](procedure.md) or the same sources directly:
 
 - [Choose evidence, permanent coverage and execution cadence](references/select.md).
+- [Challenge a check, oracle or review method](references/design.md#challenge-a-selected-evaluator).
 - [Run the check selected by Verification](references/execute.md).
 - [Use the current proof continuation](references/receipt.md).
 - [Decide what the results support](references/claim.md).

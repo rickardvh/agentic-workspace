@@ -88,6 +88,10 @@ scope checked. If the permitted operation itself fails, locate the code that
 owns it. A valid choice or an adequate process can stand. Also look for
 simplifications when work succeeds at avoidable cost.
 
+If the concern is whether the evidence itself misjudges the work,
+[challenge the selected evaluator](../../workspace-proof-selection/references/design.md#challenge-a-selected-evaluator)
+against the governing criterion before choosing a repair.
+
 Group symptoms when evidence supports a common cause. Stop optional collection
 when it cannot change the disposition and disclose material unknowns.
 

@@ -15,6 +15,9 @@ use [the read-only explanation](../workspace-instruction-correction/references/r
 Use current sources and read-only owner queries. Skip assessment, repair and
 publication for that request.
 
+When asked whether a check can miss a defect or reject a valid change, use
+[the selected evaluator challenge](../workspace-proof-selection/references/design.md#challenge-a-selected-evaluator).
+
 When asked to establish or revise a lasting goal, requirement, evaluation criterion
 or working method, use [the decision change path](../workspace-instruction-correction/references/destination.md#establish-or-change-a-development-decision).
 Carry the authorised change through its source and relevant consumers. A
