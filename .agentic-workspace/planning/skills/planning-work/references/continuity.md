@@ -53,6 +53,10 @@ Map useful meaning to the existing fields, without another resume schema:
 - `references` and `proof`: exact supporting and recovery references. Proof reuse
   depends on its owner's current dependencies; uncertain effects require recovery.
 
+When a decision depends on earlier evidence, keep the claim it supports, its
+material assumptions and the remaining obligation or observation. The next
+contributor can then [decide whether the result or only its method can be reused](../../../../skills/workspace-proof-selection/references/claim.md).
+
 Classify volatile PR/head/review/CI observations through existing material lifetime
 fields. Moving observations alone must not produce tracked semantic updates.
 Prefer leaving these observations with their current source. If `proof.observed`

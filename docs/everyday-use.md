@@ -73,7 +73,10 @@ When it returns, the responsible agent still checks the result and integrates an
 
 Ask what was checked, against which revision, and what remains unverified. Verification can save reusable checking procedures and evidence; your repository must still define which checks are actually required.
 
-A previous passing result may be reusable when the code and other relevant inputs are unchanged. It does not prove different code merely because the test has the same name. Human review and explicitly required checks cannot be replaced by a favourable summary.
+A previous result can support the same bounded claim when its relevant inputs
+still apply. You can reuse the method on changed work and obtain a fresh result
+for what changed. Ask which conclusion still holds, which observation is needed
+next and which independent checks or reviews remain due.
 
 <a id="preserve-a-useful-lesson-or-decision"></a>
 <a id="improve-a-method-within-current-authority"></a>
