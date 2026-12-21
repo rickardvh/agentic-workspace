@@ -117,17 +117,13 @@ Keep investigation and proposals read-only until the current request or
 standing authority covers the write. When the human still owns a choice,
 explain the behavioural trade-off and carry their answer into the proposal.
 
-Apply an authorised process repair through [the shared change path](destination.md#establish-or-change-a-development-decision),
-carrying the settled outcome, scope and authority. Check the source change
-and whether fresh relevant work encounters it before the decision. Reconsider
-obsolete advice through [related findings](related.md) where it still matters.
-Keep independent checks, useful rationale and unresolved work. An observed
-later decision supports the scoped effect. Lifetime savings remain unmeasured.
+Use [the shared change path](destination.md#establish-or-change-a-development-decision)
+for an authorised process repair. When a settled invariant can be enforced at
+its owning operation, consider this before adding another reminder. Use
+[the consequence check](related.md#confirm-the-result) to establish what the
+repair changed, including its scope in later work.
 
 For an implementation defect, make the authorised repair at its code owner
-and verify the affected operation. For unfinished work, use its existing issue
-or [Planning intake](../../../planning/skills/planning-work/references/intake.md)
-when continuity needs it. Report a saved follow-up as pending work. For a
-no-change result, give the reason and its scope. Keep useful evidence with the
-current task or source. No additional learning record is needed for routine
-improvements or no-change outcomes.
+and verify the affected operation. Keep material unfinished work in its existing
+issue or [Planning](../../../planning/skills/planning-work/references/intake.md).
+A no-change conclusion needs its reason and scope.
