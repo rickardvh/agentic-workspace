@@ -15,8 +15,8 @@ use [the read-only explanation](../workspace-instruction-correction/references/r
 Use current sources and read-only owner queries. Skip assessment, repair and
 publication for that request.
 
-When asked to establish or revise a lasting goal, requirement or working method,
-use [the decision change path](../workspace-instruction-correction/references/destination.md#establish-or-change-a-development-decision).
+When asked to establish or revise a lasting goal, requirement, evaluation criterion
+or working method, use [the decision change path](../workspace-instruction-correction/references/destination.md#establish-or-change-a-development-decision).
 Carry the authorised change through its source and relevant consumers. A
 temporary direction applies to the current work at its stated scope.
 

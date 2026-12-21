@@ -120,10 +120,15 @@ have finished, but no result was returned” to “Uncertain effect custody”. 
 registry summaries and activation descriptions sufficient for selection; they
 must not become another copy of the full procedure.
 
-Do not remove context merely to reduce word count. Conversely, do not preserve
-repeated caveats, implementation history or every possible example. Delete or
-merge a branch when it adds no useful decision. A fresh reader must not need the
-whole bundle to understand its first step.
+## Keep the meaning a fresh reader needs
+
+For each substantive statement, ask what decision, protection or useful
+knowledge would be lost if it were removed or merged. Retain the scope,
+authority, rationale and accessible sources a capable reader needs to apply
+that meaning without the original conversation. Distinguish current
+requirements from preferences, examples, implementation choices and history.
+An obsolete prescription can obstruct valid work. Revise it at its governing
+source and keep needed history with its existing record.
 
 ## Keep procedure separate from authority and current state
 

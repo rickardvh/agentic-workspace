@@ -12,9 +12,24 @@ choices from the sources. If a substantive choice belongs to the human, explain
 the trade-off and propose an option. Leave unsettled thresholds, permissions and
 requirements open.
 
+When the request concerns how to judge a class of changes, express what a
+candidate must preserve, what makes one acceptable alternative preferable, and
+which decisions still belong to the project or domain authority. Ground each in
+the accepted purpose and scope. For example, preserving supported client
+behaviour can allow different internal layouts. An assertion about one layout
+is evidence only if that layout is itself required or the assertion faithfully
+observes the promised behaviour. Investigate missing facts and preserve any
+required domain validation. Leave unsettled values or interpretations with
+the authority that can decide them.
+
 [Choose the controlling source](#decide-which-source-should-change) and revise
 it in place when it exists. Reobserve the relevant source and authority before
-writing. Preserve independent requirements and unrelated edits. Use
+writing. Use the [writing guide's necessity and sufficiency test](../../workspace-instruction-authoring/references/writing.md#keep-the-meaning-a-fresh-reader-needs)
+on new and revised criteria, decisions and instructions. Remove superseded
+prescriptions from the current source under its authority. Preserve independent
+requirements and evidence recorded under the earlier criterion. A new
+observation can change the case for a proposal. Changing what governs future
+work requires authority for that change. Use
 [instruction authoring](../../workspace-instruction-authoring/SKILL.md) when
 the destination is a scoped instruction. An existing project document can
 remain authoritative, with an instruction or method linking to it where needed.
