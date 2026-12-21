@@ -6,12 +6,9 @@ require every technique, a new library or a separate design document.
 
 ## Model intended behaviour
 
-For material new behaviour, choose a small test model while shaping the change:
-a few justified examples, a decision table, state transitions or a property may
-suffice. Choose depth from consequence, plausible exposure, reach, reversibility
-and uncertainty. A one-line authority check may need more evidence than a large
-mechanical refactoring; uncertainty about a shared dependency can justify
-investigation without predicting the exact hidden defect.
+Choose examples and boundaries while shaping material behaviour. Use the
+consequence, exposure, reach, reversibility and uncertainty of the failure
+to decide how far to go. A small storage change can affect every writer.
 
 | Question | Useful starting point |
 | --- | --- |
@@ -24,11 +21,34 @@ investigation without predicting the exact hidden defect.
 | Does the real interface work? | A focused storage, transport, packaging or deployment check with the actual boundary or a justified faithful substitute. |
 | Does prose or presentation work for its reader? | Direct inspection or a bounded reader/user exercise; automate stable objective contracts, not subjective quality by word matching. |
 
-Examples and generated cases complement each other. More generated samples do
-not establish more independently justified risks. Keep failures interpretable.
+Use a representative case when the same requirement and mechanism govern the
+class. Split the class at a consequential difference. For instance, a retry
+after a transaction rolled back exercises different behaviour from a retry after
+commit. Generated cases need a sound expectation and a generator that reaches
+the relevant classes. Sample counts alone give no deployment failure rate.
 Characterisation can help a risky legacy refactoring, but observed output is not
 automatically correct or a permanent compatibility promise. Change expectations
 when intended requirements change; a pure refactoring normally preserves them.
+
+For a qualitative judgment, apply the same required outcomes and operating
+conditions to each feasible design. For example, trace an expected contract
+change through the actual owners and consumers. Describe the affected edits,
+coordination and failure risk. Leave unobserved cost open.
+
+## Establish the guarantee at its boundary
+
+When design is still open, consider whether an accepted invariant can be
+established by construction or enforced by the operation that owns it. Prefer
+a feasible constraint that removes repeated caller judgment when its protection
+justifies the added cost and scope. Inspect which inputs and paths reach the
+mechanism, who may legitimately bypass it and what it assumes.
+
+Exercise or inspect the guarantee at that boundary, including the relevant
+invalid operation where possible. For example, drive an attempted edit through
+the real storage interface to check an immutability constraint. A passing result
+still leaves event completeness and attribution to their own evidence. If
+another writer uses a store without the constraint, reconsider the affected
+claim. Preserve required independent review and domain validation.
 
 ## Establish correctness and fidelity
 

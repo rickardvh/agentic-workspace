@@ -36,6 +36,10 @@ or a transition could affect the choice. Apply this to behaviour-only edits too.
   a shared rule or supporting known variation. Prefer explicit data flow,
   readable names and visible failures. Consider runtime cost where it affects
   the outcome.
+- **Put a settled invariant where it can be enforced.** Compare a proportionate
+  guarantee at the owning boundary with relying on each caller or reviewer.
+  Use [the guarantee and its evidence](../workspace-proof-selection/references/design.md#establish-the-guarantee-at-its-boundary)
+  when the choice affects consequential behaviour.
 - **Finish the replacement within scope.** Move the behaviour and its users
   before removing the superseded path. Keep a bridge for an identifiable
   consumer or transition, and record its exit condition in existing guidance
