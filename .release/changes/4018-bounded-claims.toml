@@ -1,0 +1,3 @@
+schema_version = "agentic-workspace/release-change/v1"
+bump = "minor"
+summary = "Interpret evidence against the claim it supports and carry its assumptions and remaining obligations into later work."

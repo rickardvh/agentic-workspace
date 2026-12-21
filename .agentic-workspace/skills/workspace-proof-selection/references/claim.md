@@ -1,9 +1,33 @@
 # Judge the bounded claim
 
-Select evidence for the actual task, slice, lane or epic claim. Read the selected
-protocol purpose, expected observations, escalation and review aids when judging
-adequacy. Baseline and escalation/de-escalation permissions come from Verification.
-Source commands and numeric ordering do not decide that judgment.
+Start with the actual claim and the decision it would support. Ask three
+questions about the evidence you would rely on:
+
+- **Currentness.** Does its owner still recognise the producer, subject and
+  relevant source, configuration and environment inputs?
+- **Applicability.** Does the observation or inference bear on this criterion,
+  scope and situation?
+- **Sufficiency.** Does the combined support justify this decision and meet
+  its actual proof, review and domain requirements?
+
+For example, current evidence of an enforced storage invariant can support
+the exact property of the protected writer. Evidence for completeness across
+writers or an independent release decision still needs its own grounds. Keep
+the governing requirement, mechanism, assumptions and remaining obligations
+traceable. Distinguish observed execution, a deduction under stated assumptions
+and unobserved behaviour. Several results that share a premise still rely on it.
+
+Reuse a result within its current subject and warranted claim. Reuse a method
+on a new subject when its rationale still applies and obtain the observation
+the new subject requires. Reconsider the affected conclusion when the accepted
+criterion, trust boundary or environment changes. Leave adequate results for
+unaffected subjects usable. For material unknowns, give the next observation
+or owner decision and scope the limit to its dependent work.
+
+Read the selected protocol purpose, expected observations and review aids when
+they govern the claim. Verification supplies baseline and escalation permissions.
+A source-only reader can assess available grounds. Live state, producer
+identity and native admission require observations from their actual owners.
 
 Classify failed, warning, skipped, retried, crashed, unavailable or incomplete
 results honestly. A selected check's exit zero is not intent satisfaction.
@@ -38,12 +62,6 @@ Distinguish implementation complete, ready for independent review, review
 accepted, authorised to merge and released. Adequate implementation can reach its
 review stage without claiming approval or release readiness.
 
-Run the lowest sufficient current proof selected for the changed behavior and
-requested outcome. State the failure risks covered, existing evidence reused,
-any permanent-test retention decision, and the observation that lets proof stop.
-No new permanent test is needed when current coverage is sufficient. Broaden only
-for a named unresolved risk and say what additional observation would settle it.
-Distinguish validation,
-issue completion, intent satisfaction and total operating cost. Reconcile actionable
-remaining gaps through their existing owner; retain only knowledge that prevents
-rediscovery. Do not infer lane completion from a local check or self-review.
+Use [proof selection](select.md) if the claim needs another observation. When
+a later contributor needs to continue, preserve the bounded claim and next action
+in the [existing task record](../../../planning/skills/planning-work/references/continuity.md).
