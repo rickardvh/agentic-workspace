@@ -25,7 +25,8 @@ unaffected subjects usable. For material unknowns, give the next observation
 or owner decision and scope the limit to its dependent work.
 
 Read the selected protocol purpose, expected observations and review aids when
-they govern the claim. Verification supplies baseline and escalation permissions.
+they govern the claim. Verification supplies the baseline and the permissions
+to escalate or de-escalate it.
 A source-only reader can assess available grounds. Live state, producer
 identity and native admission require observations from their actual owners.
 
