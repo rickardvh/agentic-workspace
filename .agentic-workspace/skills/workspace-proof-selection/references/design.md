@@ -68,10 +68,36 @@ failures with substitutes where useful, while checking relevant fidelity. Keep
 additional adapter or environment evidence when it observes risks the shared
 semantic tests cannot establish.
 
-For important new or repaired coverage, check sensitivity to the relevant wrong
-behaviour when proportionate: a pre-fix run, small injected fault or focused
-mutation can help. This does not mandate a mutation framework, score or
-reconstruction of every old version.
+## Challenge a selected evaluator
+
+Use this when asked to examine a check or when a concrete mismatch could
+change its use. Start with the authorised criterion and the actual check,
+oracle or review method. Choose the smallest contrast that could distinguish
+an evaluator defect from a candidate defect or a decision the evidence leaves open.
+
+- Can a candidate pass the check while violating the criterion? Use an actual
+  escape, a pre-fix run or a small fault that preserves the proxy where practical.
+- Can a valid alternative satisfy the criterion while changing an incidental
+  implementation choice? Compare at the same behavioural boundary. Determine
+  whether a disputed restriction is still binding before changing the check.
+- What observation or premise would leave the verdict unsupported?
+  For instance, an enforced constraint for one writer leaves an unobserved
+  path outside that writer's boundary open.
+
+Ground the expected distinction independently of the candidates. Repeated
+checks that share the same assumption still depend on that assumption. In a
+reader or actor exercise, give the actor the legitimate task and criteria.
+Keep expected verdicts outside the prompt and protected from the actor's edits.
+Retain the first observations and disclose later changes to the task, artefacts
+or method when relying on a retry.
+
+Use [the repair choices below](#diagnose-an-escape-and-retain-useful-protection)
+to correct the responsible source when authorised. For an unnecessary or
+superseded prescription, use the [decision change path](../../workspace-instruction-correction/references/destination.md#establish-or-change-a-development-decision)
+to update the governing source within its authority. Verify the corrected
+judgment on the relevant contrast and keep independent protections. If the
+evaluator already distinguishes the cases, retain it with its supported scope.
+Investigation alone supplies no publication authority.
 
 ## Diagnose an escape and retain useful protection
 

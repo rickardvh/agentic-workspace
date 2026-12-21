@@ -1,0 +1,3 @@
+schema_version = "agentic-workspace/release-change/v1"
+bump = "minor"
+summary = "Challenge a selected test or review method for missed failures, rejected valid alternatives and conclusions its evidence leaves open."
