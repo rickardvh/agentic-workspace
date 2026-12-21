@@ -1,0 +1,3 @@
+schema_version = "agentic-workspace/release-change/v1"
+bump = "minor"
+summary = "Choose evidence for consequential failure paths and explain the limits of an enforced guarantee or selected observation."

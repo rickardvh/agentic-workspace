@@ -9,11 +9,13 @@ repository, user and host requirements govern, including stronger proof floors
 or different methods. They are constraints, not costs to trade away. Never invent
 host commands, numerical risk scores, quotas or universal coverage targets.
 
-**Design from the contract.** Before adding, changing or removing tests, identify
-the contract, inspect existing coverage and select the relevant input classes,
-boundaries, decisions, state transitions or interactions. Use properties, generated cases, real
-integration checks or exploratory evaluation where they expose the risk better;
-these are alternatives, not a checklist or a demand for new tooling.
+**Choose an observation that could change the decision.** Identify the claim,
+its governing criterion and a plausible way it could fail or appear true for the
+wrong reason. Inspect existing evidence first. Choose an observation that would
+distinguish those outcomes and explain what a contrary or inconclusive result
+would leave open. A retry contract may need a sequence that loses the first
+response and retries after commit. A structural design judgment may need to
+trace the same foreseeable change through two feasible designs.
 
 **Check this change.** Use the smallest stable boundary that faithfully exercises
 the risk. Do not mock away the behaviour being verified. Assert an expected result or invariant
@@ -23,6 +25,12 @@ accessibility and interactions remain testable when they are the contract;
 word matching cannot judge prose quality or agent comprehension. Shared semantics
 belong with their owner; transport, persistence, packaging or wiring can warrant
 additional evidence for their own risks.
+
+**Bound the inference.** Explain why the selected case represents others and
+which premise would make the inference stop applying. An unrelated value may
+leave a class intact. A different writer, permission or transaction boundary
+can create a new class. Separate the property an enforcing mechanism establishes
+from residual behaviour, independent checks and required domain judgment.
 
 **Decide what to retain.** Checking this change, retaining test machinery and
 choosing its recurring execution are separate decisions. Reuse sufficient
