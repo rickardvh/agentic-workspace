@@ -1,178 +1,152 @@
 # Agentic Workspace design principles
 
-Agentic Workspace should make repository work cheaper to continue, verify and
-hand off while keeping its own machinery out of the way.
+Agent-driven software development needs an engineering discipline that survives
+changes of contributor, model and session. Agentic Workspace (AW) helps a project
+improve not only its software, but also the process that produces and evaluates it.
 
-For the current product model, start with [How AW fits into a project](package/overview.md)
-and [System Intent](../SYSTEM_INTENT.md).
+[System Intent](../SYSTEM_INTENT.md) defines the product's commitments;
+[Architecture](architecture.md) explains how responsibilities are divided.
+These principles explain why.
 
-## 1. Keep only information that changes future work
+## Engineer the process
 
-Save a fact, procedure, task record or lesson when having it later will change a
-decision or prevent expensive rediscovery. Do not save chat, logs, plans, reviews
-or repository facts merely because they exist.
+Agents can produce different solutions to the same task under the same stated
+requirements. Think of development as a stochastic search under incomplete
+knowledge. Human intent defines the desired outcomes, binding constraints exclude
+unacceptable solutions, and evaluation estimates how far a candidate falls short.
+Neither the true loss function nor future operating conditions are fully known.
+This is a design lens, not a numerical optimiser.
 
-Source code, project documentation, tests and history stay where they already
-belong. AW should point to those sources rather than copy them into another
-knowledge system.
+The human or domain expert owns the purpose, consequential priorities and reserved
+decisions. Agents help shape what serves that purpose and implement it within the
+delegated freedom. Requirements and invariants are enduring product commitments;
+code is a realisation of them, not a substitute for their authority. Existing
+data and compatibility obligations survive changes of implementation.
 
-## 2. Show only what matters now
+Improve the development process by observing its results, identifying deficiencies
+and changing their causes. New evidence can change our understanding of a solution;
+only the responsible authority can change what counts as an acceptable one.
 
-First contact should contain only information that can affect the current task.
-Load deeper procedures or references when the task actually needs them.
+## Invest in evaluation
 
-Prefer a short answer that names the relevant source, restriction and next action
-over a broad reading list or a manual for every installed capability.
+When evaluating a solution, start with what the project needs rather than the
+implementation an agent happens to have chosen. A sound criterion can reject an
+unacceptable solution without prescribing the only acceptable design. This makes
+investment in evaluation valuable across different implementations and agents.
 
-## 3. Leave responsibility with the component that owns the work
+Proof should beat preference when choosing between means, not override the values
+those means serve. A check must have a justified expectation independent of the
+candidate. Challenge important evaluators against bad solutions they might accept,
+valid alternatives they might reject and conclusions their evidence cannot support.
+A stricter evaluator is not necessarily a better one.
 
-Planning maintains unfinished task records. Memory keeps useful lessons.
-Verification maintains checking procedures and evidence. Repository files remain
-the source for project policy and documentation.
+Distinguish whether evidence is current, whether it applies to the actual question
+and whether it is sufficient for the decision. Passing a check establishes only
+what its observation and assumptions support. Choose the smallest adequate evidence
+and broaden it for a named material risk or an applicable requirement. See the
+[testing strategy](maintainer/testing-strategy.md).
 
-AW may combine information from those places for the current task, but it should
-not create a second competing copy of their meaning.
+## Make assurance a property of the system
 
-## 4. Make the next step usable
+A project's reliability should not depend on every contributor remembering every
+rule or a reviewer recognising every mistake. Even a solo agent-driven project can
+produce consequential decisions faster than one person can examine them.
 
-When AW says more work is needed, it should point to something the agent can
-actually do: a supported operation, a command, a skill, a specific source to
-read, a clearly stated choice or a recovery procedure.
+Prefer prevention by construction or enforcement at the responsible boundary when
+a settled invariant justifies it. For example, an immutable audit record can prevent
+alteration of existing entries; it does not establish that every relevant event
+was recorded or correctly attributed.
 
-Do not return an abstract status such as “reconcile”, “escalate” or “resolve the
-owner” without saying what to inspect or do next.
+Structural guarantees, runtime enforcement, automated checks, semantic verification,
+independent review and domain validation establish different properties. Use them
+where they contribute to the necessary assurance, without confusing a narrow
+guarantee with broader correctness. Scale the effort to the consequences of failure
+and uncertainty, not the size of the patch. Preserve binding proof and protection
+requirements.
 
-## 5. Ask humans only for decisions that really require them
+## Generalise with grounds and limits
 
-Do not ask the user to repeat facts available from the repository or to approve
-routine work merely because AW manages the file involved.
+Good software handles relevant unfamiliar states. Good development guidance helps
+agents make sound decisions on new tasks. Good evaluation recognises new forms of
+failure while permitting unfamiliar valid solutions.
 
-A human decision is appropriate when the task is explicitly assigned to a human
-or when Verification says human judgement is required. Otherwise, use the
-repository's current rules and let the agent continue within them.
+Choose evidence for meaningful distinctions in contracts, states and mechanisms,
+rather than accumulating examples. Preserve the reason a conclusion should transfer,
+its conditions of use and what would invalidate it. An irrelevant variation should
+not reverse the judgement; a changed governing assumption may.
 
-## 6. Keep one ordinary working loop
+When experience exposes a gap, repair the responsible mechanism, criterion, evidence
+or guidance. An escaped defect does not automatically warrant another permanent test
+or instruction. If the repair can eliminate a recurring risky decision, prefer that
+over teaching every future agent a workaround. When claiming transfer, observe use
+in materially different work and distinguish that evidence from a repeated example
+already used to shape the solution.
 
-The ordinary model is simple:
+## Keep necessary and sufficient material
 
-```text
-Check what applies → Do the work → Update what matters
-```
+Authoritative requirements, decisions and guidance are part of the product. They
+deserve the same care as code: unnecessary commitments restrict valid solutions;
+ambiguous or obsolete ones create avoidable work.
 
-Startup, implementation, checking, handoff and finishing are situations within
-that loop, not separate frameworks the user must operate.
+Retain meaning when its removal would lose a consequential decision, protection
+or useful future knowledge. Supply enough scope, rationale and accessible sources
+for a capable fresh reader to use it without the originating conversation.
+Distinguish obligations from advice, examples and historical rationale. Revise,
+merge or withdraw superseded guidance at its authoritative source; keep required
+history and evidence without making it govern current work.
 
-If an action may already have happened but its result is unknown, check what
-happened before trying it again.
+Deliver relevant information before the decision that needs it. Make the ordinary
+route understandable and keep detailed references available on demand. Removing
+words that force the reader to reconstruct necessary meaning is not an improvement.
+Follow the [documentation style guide](documentation-style-guide.md) and
+[agent-facing writing guide](../src/tooling/contracts/agent_facing_writing.md).
 
-## 7. Small work should stay small
+## Optimise the lifetime cost of finishing correctly
 
-A typo fix should not create a plan, memory entry, verification record, handoff or
-other artefact merely because those capabilities are installed.
+Account for defects, repair, human steering, context recovery, checking, handoff,
+maintenance and the cost of the process itself. Token counts and test counts are
+not objectives. Prefer a trustworthy observation that can change the next decision;
+stop optional investigation when further evidence is unlikely to justify its cost.
+Required protections and proof remain constraints.
 
-Components that are irrelevant to the current task should stay quiet.
+AW has one ordinary working loop: check what applies, do the work, update what
+matters. Small tasks should stay small. A restriction should identify the action
+or claim it affects and a usable recovery route. Ask humans about genuinely reserved
+decisions, not information already available or routine choices they have delegated.
+Do not retry an uncertain effect before establishing what happened.
 
-## 8. Help the agent; do not script ordinary implementation
+## Keep AW quiet, portable and removable
 
-AW should be strict about project rules, permissions, saved state and what test
-results actually establish. It should not micromanage routine coding decisions.
+Keep the project's rules and knowledge in their existing authoritative sources.
+Skills teach methods, components such as Planning, Memory and Verification maintain
+their own records, the shared Rust core composes current information and performs
+supported operations, and adapters connect it to hosts. Leave semantic judgement
+with agents and authorised humans. Prefer precise deterministic operations for
+settled mechanics, not scripts for ordinary implementation.
 
-Prefer a small number of clear rules and supported actions over scheduler-like
-workflow machinery.
+Support different repositories and agents, including partial compliance and
+unavailable runtime access. AW is not a sandbox: its own refusal does not prohibit
+independently authorised work, nor does working outside AW establish its evidence
+or waive existing protections. Keep irrelevant capabilities quiet. Modules should
+be independent extensions, not new mandatory stages or a reason to expand the core
+into a workflow engine or general knowledge store.
 
-## 9. Optimise the whole cost of finishing correctly
-
-Consider rereading, rediscovery, clarification, retries, extra checks, handoff
-reconstruction, repair and user round-trips—not only token count or command count.
-
-Do not save agent effort by creating more human ceremony. Stop optional discovery
-when more information is unlikely to change the next decision.
-
-## 10. Fix the source of recurring problems
-
-Repeated confusion, stale information, wrong checks or repeated user correction
-should lead to a fix in the component or document responsible for that behaviour.
-
-Do not compensate for a deterministic defect by adding warnings in unrelated
-places.
-
-## 11. Keep extensions narrow
-
-A reusable capability may justify a module with its own data and operations.
-Ordinary repository-specific guidance belongs in instructions, configuration,
-skills or project documentation.
-
-Do not turn AW into a generic plugin runtime, event bus, credential store or
-workflow engine.
-
-External integrations should translate another host into AW's existing public
-operations; they should not redefine AW behaviour.
-
-## 12. Keep AW removable
-
-Package-managed files should stay under `.agentic-workspace/` as far as practical.
-Files outside it should exist only because a host requires that exact location.
-
-Removing AW should remove only files that AW can verify it manages and preserve
-project-owned configuration, plans, lessons, evidence and unrelated content.
-
-## 13. Prefer files that collaborate well
-
-Normal Git use should not make AW brittle. Avoid giant frequently edited state
-files. Keep task-specific records separate when that reduces merge conflicts, and
-remove or archive completed information when it no longer helps future work.
-
-Generated files should come from one clear source and should not compete with it
-for meaning.
-
-## 14. Compatibility layers need a reason to exist
-
-Do not keep old and new designs in parallel indefinitely. A compatibility layer
-should protect a named consumer during a real transition and have a clear removal
-path.
-
-## 15. Documentation should be simpler than the implementation
-
-Start with the reader's task. Use ordinary language for what to do and what
-happens. Put detailed API fields, maintainer procedure and historical evidence
-behind links for readers who need them.
-
-Exact commands, field names and file paths stay exact. Internal repository jargon
-does not become public vocabulary merely because the implementation uses it.
-
-## 16. Evidence should match the claim
-
-Run the smallest check that can expose the relevant failure. Reuse current
-evidence when it still applies. Broaden to another platform, provider or package
-surface only for a specific remaining risk.
-
-Passing a command supports only what that command actually tested. A saved result
-does not automatically apply after its inputs change.
+Keep package-owned files inside `.agentic-workspace/` wherever practical. Refresh
+and removal affect only files AW can verify it manages; preserve project rules,
+records and unrelated content. Prefer Git-friendly files and generate derived files
+from one source. Retain compatibility bridges only for real consumers and a bounded
+transition. Merge or remove older mechanisms once their necessary effects survive.
 
 ## Questions for a proposed change
 
-A change is moving in the right direction when:
-
-- it makes important context cheaper to recover;
-- it gives the agent a clear next action;
-- it removes duplication or unnecessary machinery;
-- direct work can ignore it when irrelevant;
-- responsibility for each record or rule remains clear;
-- it reduces the total cost of finishing correctly;
-- it would still make sense in another repository.
-
-A change deserves scrutiny when it mainly:
-
-- adds another framework or vocabulary layer;
-- stores history with no clear future use;
-- copies information already maintained elsewhere;
-- introduces a new visible concept without replacing an old one;
-- makes generated documentation or state compete with its source;
-- adds ceremony to compensate for a simpler defect.
+Does the change help a fresh contributor preserve intent, prevent failure, judge
+results or learn for later work? Does it preserve required protections and valid
+alternatives? Does it reduce the total burden or merely move it elsewhere?
+Judge AW itself by evidence at the point of use, not publication or a promise of
+future savings.
 
 ## Related maintainer guidance
 
-Use [Contributor playbook](maintainer/contributor-playbook.md) for repository
-maintenance, [Testing strategy](maintainer/testing-strategy.md) for choosing
-evidence, and [Documentation style guide](documentation-style-guide.md) for
-human-facing writing.
+Use the [contributor playbook](maintainer/contributor-playbook.md) for making and
+validating changes, and [operational affordance design](maintainer/operational-affordance-design.md)
+for designing usable decisions and actions.
