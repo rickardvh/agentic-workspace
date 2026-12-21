@@ -4,9 +4,9 @@ Agent-driven software development needs an engineering discipline that survives
 changes of contributor, model and session. Agentic Workspace (AW) helps a project
 improve not only its software, but also the process that produces and evaluates it.
 
-These principles explain the reasoning behind AW's design. [System Intent](../SYSTEM_INTENT.md)
-defines the product's commitments; [Architecture](architecture.md) explains how
-the responsibilities are divided. This page is not another operating procedure.
+[System Intent](../SYSTEM_INTENT.md) defines the product's commitments;
+[Architecture](architecture.md) explains how responsibilities are divided.
+These principles explain why.
 
 ## Engineer the process
 
@@ -14,8 +14,8 @@ Agents can produce different solutions to the same task under the same stated
 requirements. Think of development as a stochastic search under incomplete
 knowledge. Human intent defines the desired outcomes, binding constraints exclude
 unacceptable solutions, and evaluation estimates how far a candidate falls short.
-Neither this loss function nor the distribution of future situations is fully known.
-The model guides engineering judgement; AW does not need a numerical optimiser.
+Neither the true loss function nor future operating conditions are fully known.
+This is a design lens, not a numerical optimiser.
 
 The human or domain expert owns the purpose, consequential priorities and reserved
 decisions. Agents help shape what serves that purpose and implement it within the
@@ -131,21 +131,19 @@ or waive existing protections. Keep irrelevant capabilities quiet. Modules shoul
 be independent extensions, not new mandatory stages or a reason to expand the core
 into a workflow engine or general knowledge store.
 
-Keep package-owned files inside `.agentic-workspace/` wherever practical. Preserve
-host-owned rules and records during refresh and removal. Prefer files that cooperate
-with ordinary Git work; generate derived files from one source. Retain compatibility
-bridges only for real consumers and transitions. Remove or merge older mechanisms
-when replacements preserve their necessary meaning and effects.
+Keep package-owned files inside `.agentic-workspace/` wherever practical. Refresh
+and removal affect only files AW can verify it manages; preserve project rules,
+records and unrelated content. Prefer Git-friendly files and generate derived files
+from one source. Retain compatibility bridges only for real consumers and a bounded
+transition. Merge or remove older mechanisms once their necessary effects survive.
 
 ## Questions for a proposed change
 
-Does the change improve the project's ability to preserve intent, prevent failure,
-judge results or learn for later work? Would a fresh contributor benefit from it?
-Does it preserve required protections and legitimate alternatives? Does it reduce
-the total burden, or merely move it to another person, component or session?
-
-Judge AW itself by these principles. Prefer evidence at the point of use over
-publication, successful command execution or a promise of future savings.
+Does the change help a fresh contributor preserve intent, prevent failure, judge
+results or learn for later work? Does it preserve required protections and valid
+alternatives? Does it reduce the total burden or merely move it elsewhere?
+Judge AW itself by evidence at the point of use, not publication or a promise of
+future savings.
 
 ## Related maintainer guidance
 
