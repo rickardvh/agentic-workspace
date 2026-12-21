@@ -1,0 +1,3 @@
+schema_version = "agentic-workspace/release-change/v1"
+bump = "patch"
+summary = "Explain how project criteria, consequential guarantees, bounded evidence and conditional learning work together."

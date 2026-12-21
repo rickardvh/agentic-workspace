@@ -1,21 +1,19 @@
 # How AW fits into a project
 
 AW helps you maintain the process your coding agent uses to work on the project.
-You can ask how the work is governed, establish or revise a decision, and see
-where an authorised change took effect. AW supplies the agent with relevant
-sources and supported operations alongside its editor, shell and review process.
+You can ask what makes a change acceptable, how to check it, and whether a
+passing result supports the decision you need to make. AW helps the agent use
+your project's criteria, check a consequential guarantee at the boundary that
+enforces it and carry a useful conclusion into later work. Your sources and
+review process supply the authority.
 Start with [Getting started](../agentic-workspace-install.md) to try it.
 
 ## Keep project context where it belongs
 
 Project documentation, code, tests and decisions remain in their existing files.
-AW saves additional information only when it will help later work: for example,
-where a task stopped, which procedure applies to a change, or what made an earlier
-approach fail.
-
-AW does not try to build a second copy or index of the repository. It keeps only
-the extra working context that is expensive to reconstruct and useful to future
-agents.
+Save extra context when later work needs it, such as where a task stopped,
+what made an earlier approach fail and when a different situation would call
+for a different choice.
 
 ## Apply only what matters to this task
 

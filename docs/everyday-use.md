@@ -71,7 +71,13 @@ When it returns, the responsible agent still checks the result and integrates an
 
 ## Check the result
 
-Ask what was checked, against which revision, and what remains unverified. Verification can save reusable checking procedures and evidence; your repository must still define which checks are actually required.
+> These checks passed earlier. What do they establish for this change, and
+> what still needs its own evidence?
+
+Ask what was checked, against which revision, and what remains unverified.
+Verification can save procedures and evidence when enabled. The project's
+requirements also apply when you use ordinary development tools or read the
+repository without executable AW.
 
 A previous result can support the same bounded claim when its relevant inputs
 still apply. You can reuse the method on changed work and obtain a fresh result
@@ -83,13 +89,13 @@ next and which independent checks or reviews remain due.
 
 ## Improve a development practice
 
-> Why do we keep adding brittle tests? Find the smallest worthwhile change and
-> apply it if our current policy authorises it.
+> Could this check accept a broken result or reject a valid refactor? Use our
+> contract to find out and fix the check if the evidence supports an update.
 
-The agent should inspect a real case before proposing a change. For example,
-useful testing guidance may need to reach the agent before it chooses what
-to test. Ask what changed at that point, what the agent verified and which
-checks still apply.
+The agent should examine a real case, identify why the check judged it that
+way and verify an authorised repair at the source responsible for it. Ask
+which future decisions can use the result and which changed conditions would
+require a fresh judgment.
 
 ## Keep something useful from the work
 
