@@ -19,9 +19,11 @@ Keep your existing coding agent, editor, source tree, tests and review process. 
 ## Why AW?
 
 Project goals, constraints and evidence expectations should survive a change of
-session, developer or agent provider. Keeping them usable at the decision they
-affect helps agents preserve human intent and avoid repeated investigation
-and unnecessary rework. A small edit can still proceed with a proportionate check.
+session, developer or agent provider. Give agents the criteria to recognise a
+valid alternative, choose a check for a consequential failure and show which
+claims the result supports. Where the project can enforce a requirement directly,
+contributors can rely on that protection within its scope. A small edit can
+still proceed with a proportionate check.
 
 ## How it works
 

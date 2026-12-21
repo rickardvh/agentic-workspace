@@ -129,12 +129,9 @@ repeatability has no worthwhile future use.
 
 ## Select execution without hiding uncertainty
 
-Price selection and execution together. Running a small fast suite can be
-cheaper than spending minutes filtering one-second tests. Broad shared-code,
-dependency, build, configuration or platform changes can warrant broader checks.
-Incomplete impact maps, including dynamic maps that miss new paths or
-environmental dependencies, cannot prove omitted tests irrelevant. Omitting a
-test from this run does not justify deleting it.
+Impact maps can miss new paths and environmental dependencies. For broad
+shared-code, build or configuration changes, check whether those gaps affect
+the current evidence selection.
 
 Recurring execution follows repository authority. Expensive integration, fuzz,
 platform or performance checks need an appropriate event or cadence; high

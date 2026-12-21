@@ -69,17 +69,16 @@ applicable user, shared and host restrictions. Keep those rules in your own
 sources so package updates and removal can manage the installed guidance
 separately.
 
-## Use the default testing judgment
+## Choose evidence for a project decision
+
+> Show whether a retry can repeat a committed change. Check the boundary that
+> prevents it and explain what the observation still leaves open.
 
 AW supplies [testing judgment](../.agentic-workspace/skills/workspace-proof-selection/references/select.md)
 before the agent chooses validation or designs, changes or removes tests, including in a fresh project
-without a custom strategy or enabled Verification. It separates evidence for the
-change, permanent test coverage and recurring execution cost. Coverage starts
-from intended contracts, justified expected results and realistic boundaries.
-An escaped bug prompts diagnosis and repair of the evidence gap; distinct cases
-remain useful when they improve protection or diagnosis. No new permanent test
-is also a normal outcome. Detailed design examples and research are available
-on demand from the method, without a new setup step.
+without a custom strategy or enabled Verification. Choose evidence that
+distinguishes the cases that matter under the contract. Decide separately
+whether a check should survive the change and how often it should run.
 
 Add a host-specific proof strategy for actual project requirements, commands,
 environments or test methods. Explicit applicable repository, user and host

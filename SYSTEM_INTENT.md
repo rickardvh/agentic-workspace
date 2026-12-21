@@ -16,6 +16,19 @@ Questions about current practice or possible changes can be answered from
 sources and read-only observations. The same change path supports adopting a
 new decision, revising or withdrawing one, and applying a justified improvement.
 
+Improving how work is judged is a product priority. AW helps the project turn
+human intent into usable criteria, choose evidence that distinguishes failures
+from legitimate alternatives, and make decisions within what that evidence
+supports. New observations can change what the project knows about a solution.
+Only the responsible authority can change what the project requires or values.
+
+Consequential requirements should hold across routine changes of contributor,
+even on a solo project. A feasible control at the responsible boundary can
+remove a decision every caller or reviewer would otherwise need to get right.
+Support the control's exact property and establish residual behaviour through
+appropriate evidence. Independent review and domain validation keep their
+own authority. Verification remains an optional owner of procedures and evidence.
+
 Operating context and dynamic control support that work. AW makes relevant
 intent, procedures, constraints, proof expectations and current state reachable
 at the decisions they affect. Their original sources retain authority.
@@ -24,10 +37,11 @@ For agents, the ordinary interface is **skills-first**. One canonical AW skill t
 
 AW should not try to model everything the repository knows. Ordinary source, documentation, tests, history, and other canonical repository contents remain where they belong. A knowledge graph, RAG/indexing system, semantic repository model, or richer knowledge service may be a useful module, but it is not the core product.
 
-Evaluate process changes through their observed effects at the relevant point
-of use. A simpler procedure, an earlier source or restored discretion can
-improve development as much as an added rule. Publication, delivery and observed
-behaviour support different claims. Lifetime payoff remains an empirical question.
+Observe process changes at the decisions they affect. A simpler procedure, an
+earlier source or restored discretion can be the improvement. When later work
+can benefit, preserve why the conclusion transfers and which changed premise
+would reopen it. Publication, delivery and observed behaviour support different
+claims. Lifetime payoff remains an empirical question.
 
 ## Core operating model
 
@@ -69,9 +83,11 @@ This file does not own the current execution queue or roadmap. Those belong to t
 
 ### 1. Preserve only operating context with future decision value
 
-Keep context when its durable or current availability materially changes safe agent behavior and its future value exceeds its reread and maintenance cost.
-
-Do not preserve chat, logs, plans, reviews, histories, or arbitrary repository facts merely because they exist. Do not duplicate canonical repository truth into AW just to make it searchable.
+Keep material that protects an outcome, changes a future decision or avoids
+worthwhile rediscovery at proportionate cost. Give a fresh reader enough
+meaning, scope, authority and accessible grounds to use it. Keep required
+history and evidence with their existing owners. Combine duplicate obligations
+and remove obsolete prescriptions through their governing sources.
 
 `Operating context` is an ownership and routing category, not a central database.
 
