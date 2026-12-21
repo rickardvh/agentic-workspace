@@ -18,6 +18,9 @@ publication for that request.
 When asked whether a check can miss a defect or reject a valid change, use
 [the selected evaluator challenge](../workspace-proof-selection/references/design.md#challenge-a-selected-evaluator).
 
+When deciding what earlier checks support or what needs another observation,
+use [the claim method](../workspace-proof-selection/references/claim.md).
+
 When asked to establish or revise a lasting goal, requirement, evaluation criterion
 or working method, use [the decision change path](../workspace-instruction-correction/references/destination.md#establish-or-change-a-development-decision).
 Carry the authorised change through its source and relevant consumers. A
