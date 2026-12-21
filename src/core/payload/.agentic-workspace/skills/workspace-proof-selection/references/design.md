@@ -70,10 +70,12 @@ semantic tests cannot establish.
 
 ## Challenge a selected evaluator
 
-Use this when asked to examine a check or when a concrete mismatch could
-change its use. Start with the authorised criterion and the actual check,
-oracle or review method. Choose the smallest contrast that could distinguish
-an evaluator defect from a candidate defect or a decision the evidence leaves open.
+For important new or repaired coverage, check whether it detects the relevant
+wrong behaviour when proportionate. Use this method also when asked to examine
+a check or when a concrete mismatch could change its use. Start with the
+authorised criterion and the actual check, oracle or review method. Choose the
+smallest contrast that could distinguish an evaluator defect from a candidate
+defect or a decision the evidence leaves open.
 
 - Can a candidate pass the check while violating the criterion? Use an actual
   escape, a pre-fix run or a small fault that preserves the proxy where practical.
