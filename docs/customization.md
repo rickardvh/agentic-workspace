@@ -17,12 +17,15 @@ checks can keep those sources as they are.
 
 ## Save a project rule
 
-> For future changes to the public API, preserve existing response fields
-> unless the API owner approves a change. Use the existing API contract.
+> For future API changes, judge the result by whether existing supported clients
+> can still use it. Keep internal design choices open. Put the criteria we agree
+> on in the existing API contract.
 
 The agent should use the existing governing source or the smallest suitable
-project rule, then check whether relevant work receives it before test or design
-decisions. Use the [scoped-instruction guide](package/scoped-instructions.md)
+project rule, then check how relevant work applies it before test or design
+decisions. If supported clients or exceptions are unclear, settle only the
+choices that would affect a real decision. A question about possible criteria
+can end with a proposal. Use the [scoped-instruction guide](package/scoped-instructions.md)
 when you need the exact Markdown or want to inspect how reviews of affected
 files are recorded. The agent records only the consumers actually reviewed.
 
