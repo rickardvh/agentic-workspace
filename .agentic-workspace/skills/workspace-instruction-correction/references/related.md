@@ -95,8 +95,19 @@ work after an admitted disposition.
 Confirm that resolved compensation no longer governs the decision and that
 independent safety facts, missing evidence, current commitments and unresolved
 choices survive. Changed source, policy or receiver evidence can make advice
-relevant again under that owner's currentness rules. Report the exact remaining
-gap instead of treating an empty projection as proof of correctness.
+relevant again under that owner's currentness rules.
+
+When a later decision needs a retained conclusion, keep the mechanism and why
+it matters, the conditions for use and a material change that would reopen the
+question. Use the existing source that needs the reasoning. A contract, code
+and its relevant check may already carry it.
+
+Verify the effect at the original decision. For a transfer claim, observe a
+fresh later task that shares the mechanism and differs in a consequential part
+of its work. Give the consumer its ordinary task and repository sources.
+Select a contrasting changed premise before using its outcome to tune the
+repair. Report whether the consumer applied the lesson and recognised its limit.
+Record any earlier exposure and leave unobserved transfer open.
 
 Finish the original task and state any materially changed decision, confirmed
 source effect and remaining owner consequence. With no useful residual work,

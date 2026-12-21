@@ -4,6 +4,8 @@ Use this reference when the current result supplies a `future_value_candidate`
 or an unresolved request about retaining one. Read the candidate's `lesson` and
 `rationale`, then decide whether a later task would benefit and which source
 should hold it. A failure or retry alone does not require a new note.
+Use the [later-use test](../../workspace-instruction-correction/references/related.md#confirm-the-result)
+when the claimed benefit depends on applying the conclusion in other work.
 
 Current selected owner detail delivers current selected Memory advice with its ordinary
 answer, expanding selected large detail for the active judgment. Treat it as
